@@ -554,6 +554,9 @@ let currentPickingItems = [];
 let pickingTimerInterval = null;
 let scannerRunning = false;
 let scannerListEl = null;
+let lastScannedCode = null;
+let lastScannedAt = 0;
+const SCAN_COOLDOWN_MS = 2500;
 
 /* ============ AUTH ============ */
 function doLogin(){
@@ -1086,6 +1089,8 @@ function openScanner(){
   scannerListEl = document.getElementById('scanFeedback');
   scannerListEl.innerHTML = '';
   document.getElementById('manualBarcodeInput').value = '';
+  lastScannedCode = null;
+  lastScannedAt = 0;
   openModal('modalScanner');
   startCameraScanner();
 }
@@ -1105,7 +1110,15 @@ function startCameraScanner(){
   html5QrInstance.start(
     { facingMode: 'environment' },
     { fps: 10, qrbox: { width: 240, height: 140 } },
-    (decodedText) => { handleScannedCode(decodedText); },
+    (decodedText) => {
+      const now = Date.now();
+      if(decodedText === lastScannedCode && (now - lastScannedAt) < SCAN_COOLDOWN_MS){
+        return; // same code decoded again within cooldown — ignore, don't re-lookup
+      }
+      lastScannedCode = decodedText;
+      lastScannedAt = now;
+      handleScannedCode(decodedText);
+    },
     () => {}
   ).catch(()=>{
     document.getElementById('scannerBox').innerHTML = '<div class="scanfail" style="padding:14px;">Could not access camera — allow camera permission, or use the barcode field below.</div>';

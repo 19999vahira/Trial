@@ -221,20 +221,23 @@
 
   /* ---- barcode scanner ---- */
   #scannerBox{
-    width:100%;min-height:220px;border-radius:8px;overflow:hidden;background:#000;margin-bottom:12px;
+    width:100%;max-width:260px;height:190px;margin:0 auto 12px;border-radius:8px;overflow:hidden;background:#000;
   }
-  #scannerBox video{width:100% !important;}
+  #scannerBox video{width:100% !important;height:100% !important;object-fit:cover;}
   .scanmanual{display:flex;gap:8px;margin:4px 0 6px;}
   .scanmanual input{flex:1;margin-bottom:0 !important;}
   .scanresult-card{
     background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px;
   }
   .scanresult-card .srname{font-weight:600;font-size:14px;margin-bottom:4px;}
+  .scanresult-card .srbarcode{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-dim);margin-bottom:4px;}
   .scanresult-card .srstock{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-dim);margin-bottom:10px;}
-  .scanresult-card .srrow{display:flex;align-items:center;gap:10px;}
+  .scanresult-card .srrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
   .scanresult-card .srrow .stepper{flex:none;}
   .scanresult-card .srrow .btn-amber{padding:9px 16px;font-size:13px;}
+  .scanresult-card .srrow .btn-ghost{padding:9px 14px;font-size:13px;}
   .scanfail{color:var(--danger);font-size:13px;padding:8px 0;}
+  .ibbarcode{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-dim);opacity:.75;margin-top:-2px;}
 
   /* ---- picking checklist ---- */
   .pickrow{
@@ -1048,6 +1051,7 @@ function renderMakingItemBlock(it){
   block.innerHTML = `
     <button class="ibdel" title="Remove">✕</button>
     <div class="ibname"></div>
+    <div class="ibbarcode"></div>
     <div class="ibstock">Qty added: <span class="val ok"></span></div>
     <div class="stepper">
       <button class="ibminus" type="button">−</button>
@@ -1056,6 +1060,7 @@ function renderMakingItemBlock(it){
     </div>
   `;
   block.querySelector('.ibname').textContent = it.item_name;
+  block.querySelector('.ibbarcode').textContent = it.barcode ? ('#' + it.barcode) : '';
   block.querySelector('.qty').textContent = it.qty_added;
   block.querySelector('.ibstock .val').textContent = it.qty_added;
   block.querySelector('.ibdel').onclick = () => removeMakingItem(it, block);
@@ -1109,7 +1114,7 @@ function startCameraScanner(){
   scannerRunning = true;
   html5QrInstance.start(
     { facingMode: 'environment' },
-    { fps: 10, qrbox: { width: 240, height: 140 } },
+    { fps: 10, qrbox: { width: 190, height: 100 } },
     (decodedText) => {
       const now = Date.now();
       if(decodedText === lastScannedCode && (now - lastScannedAt) < SCAN_COOLDOWN_MS){
@@ -1124,6 +1129,16 @@ function startCameraScanner(){
     document.getElementById('scannerBox').innerHTML = '<div class="scanfail" style="padding:14px;">Could not access camera — allow camera permission, or use the barcode field below.</div>';
   });
 }
+function pauseCameraScanner(){
+  if(html5QrInstance && scannerRunning){
+    try{ html5QrInstance.pause(true); }catch(e){}
+  }
+}
+function resumeCameraScanner(){
+  if(html5QrInstance && scannerRunning){
+    try{ html5QrInstance.resume(); }catch(e){}
+  }
+}
 function stopCameraScanner(){
   if(html5QrInstance && scannerRunning){
     scannerRunning = false;
@@ -1137,6 +1152,7 @@ function submitManualBarcode(){
 }
 async function handleScannedCode(code){
   document.getElementById('manualBarcodeInput').value = '';
+  pauseCameraScanner();
   const box = document.getElementById('scanFeedback');
   const loadingEl = document.createElement('div');
   loadingEl.className = 'loading';
@@ -1150,9 +1166,10 @@ async function handleScannedCode(code){
       fail.className = 'scanfail';
       fail.textContent = 'No stock item found for barcode ' + code;
       box.prepend(fail);
+      resumeCameraScanner();
       return;
     }
-    box.prepend(renderScanResultCard(data.item));
+    box.prepend(renderScanResultCard(data.item, code));
   }catch(e){
     loadingEl.remove();
     const fail = document.createElement('div');
@@ -1160,14 +1177,17 @@ async function handleScannedCode(code){
     fail.textContent = 'Lookup failed for ' + code;
     box.prepend(fail);
     console.error(e);
+    resumeCameraScanner();
   }
 }
-function renderScanResultCard(stock){
+function renderScanResultCard(stock, scannedCode){
   const card = document.createElement('div');
   card.className = 'scanresult-card';
   let qty = 1;
+  const barcodeText = stock.barcode || scannedCode || '—';
   card.innerHTML = `
     <div class="srname">${escapeHtml(stock.name)}</div>
+    <div class="srbarcode">Barcode: ${escapeHtml(barcodeText)}</div>
     <div class="srstock">In stock: <span class="val ${stockClass(stock.quantity)}">${stock.quantity ?? '—'}</span></div>
     <div class="srrow">
       <div class="stepper">
@@ -1175,15 +1195,21 @@ function renderScanResultCard(stock){
         <div class="qty">1</div>
         <button class="ibplus" type="button">+</button>
       </div>
+      <button class="btn-ghost srskip">Skip</button>
       <button class="btn-amber">Add to list</button>
     </div>
   `;
   const qtyEl = card.querySelector('.qty');
   card.querySelector('.ibminus').onclick = () => { qty = Math.max(1, qty-1); qtyEl.textContent = qty; };
   card.querySelector('.ibplus').onclick = () => { qty = qty+1; qtyEl.textContent = qty; };
+  card.querySelector('.srskip').onclick = () => {
+    card.remove();
+    resumeCameraScanner();
+  };
   card.querySelector('.btn-amber').onclick = () => {
     addScannedItemToMakingList(stock, qty);
     card.remove();
+    resumeCameraScanner();
   };
   return card;
 }

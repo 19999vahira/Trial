@@ -280,6 +280,7 @@
   .reasonbadge{font-size:11px;padding:3px 8px;border-radius:20px;background:var(--panel3);color:var(--text-dim);white-space:nowrap;}
   .reasonbadge.out{background:rgba(220,38,38,.15);color:var(--danger);}
   .reasonbadge.low{background:rgba(184,134,11,.15);color:var(--accent-dim);}
+  .errdetail{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-dim);margin-top:6px;word-break:break-word;}
 
   /* ---- final list ---- */
   .catblock{margin-bottom:26px;}
@@ -792,28 +793,36 @@ function openModal(id){ document.getElementById(id).classList.add('active'); }
 function closeModal(id){ document.getElementById(id).classList.remove('active'); }
 
 /* ============ API HELPERS ============ */
+async function apiErrorText(res, verb, path){
+  let detail = '';
+  try{
+    const body = await res.clone().json();
+    if(body && body.error) detail = body.error;
+  }catch(e){ /* body wasn't JSON — ignore, we'll just show the status */ }
+  return verb + ' ' + path + ' failed: ' + res.status + (detail ? ' — ' + detail : '');
+}
 async function apiGet(path){
   const res = await fetch(API_BASE + path);
-  if(!res.ok) throw new Error('GET ' + path + ' failed: ' + res.status);
+  if(!res.ok) throw new Error(await apiErrorText(res, 'GET', path));
   return res.json();
 }
 async function apiPost(path, body){
   const res = await fetch(API_BASE + path, {
     method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
   });
-  if(!res.ok) throw new Error('POST ' + path + ' failed: ' + res.status);
+  if(!res.ok) throw new Error(await apiErrorText(res, 'POST', path));
   return res.json().catch(()=>({}));
 }
 async function apiPut(path, body){
   const res = await fetch(API_BASE + path, {
     method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
   });
-  if(!res.ok) throw new Error('PUT ' + path + ' failed: ' + res.status);
+  if(!res.ok) throw new Error(await apiErrorText(res, 'PUT', path));
   return res.json().catch(()=>({}));
 }
 async function apiDelete(path){
   const res = await fetch(API_BASE + path, { method:'DELETE' });
-  if(!res.ok) throw new Error('DELETE ' + path + ' failed: ' + res.status);
+  if(!res.ok) throw new Error(await apiErrorText(res, 'DELETE', path));
   return res.json().catch(()=>({}));
 }
 
@@ -851,7 +860,7 @@ async function loadCategories(){
     categories = cats;
     renderCategoryGrid();
   }catch(e){
-    grid.innerHTML = '<div class="loading" style="color:var(--danger)">Could not load categories. Check the API connection.</div>';
+    grid.innerHTML = '<div class="loading" style="color:var(--danger)">Could not load categories.</div>' + errDetailHtml(e);
     console.error(e);
   }
 }
@@ -918,7 +927,7 @@ async function loadItemsForCategory(){
     items.forEach(it => list.appendChild(renderItemBlock(it)));
     list.appendChild(renderAddBlockTile());
   }catch(e){
-    list.innerHTML = '<div class="loading" style="color:var(--danger)">Could not load items.</div>';
+    list.innerHTML = '<div class="loading" style="color:var(--danger)">Could not load items.</div>' + errDetailHtml(e);
     console.error(e);
     currentItems = [];
     updateToggleBtnLabel();
@@ -1144,7 +1153,7 @@ async function loadMakingLists(){
     grid.innerHTML = '';
     lists.forEach(l => grid.appendChild(renderMakingListCard(l)));
   }catch(e){
-    grid.innerHTML = '<div class="loading" style="color:var(--danger)">Could not load lists.</div>';
+    grid.innerHTML = '<div class="loading" style="color:var(--danger)">Could not load lists.</div>' + errDetailHtml(e);
     console.error(e);
   }
 }
@@ -1482,7 +1491,7 @@ async function loadPickingLists(){
     grid.innerHTML = '';
     lists.forEach(l => grid.appendChild(renderPickingListCard(l)));
   }catch(e){
-    grid.innerHTML = '<div class="loading" style="color:var(--danger)">Could not load lists.</div>';
+    grid.innerHTML = '<div class="loading" style="color:var(--danger)">Could not load lists.</div>' + errDetailHtml(e);
     console.error(e);
   }
 }
@@ -1631,6 +1640,7 @@ async function openUnpickedReport(){
     loadUnpickedReport();
   }catch(e){
     sel.innerHTML = '<option value="">Could not load lists</option>';
+    document.getElementById('unpickedContent').innerHTML = errDetailHtml(e);
     console.error(e);
   }
 }
@@ -1705,7 +1715,7 @@ async function loadUnpickedReport(){
     table.appendChild(tbody);
     content.appendChild(table);
   }catch(e){
-    content.innerHTML = '<div class="loading" style="color:var(--danger)">Could not build the report.</div>';
+    content.innerHTML = '<div class="loading" style="color:var(--danger)">Could not build the report.</div>' + errDetailHtml(e);
     console.error(e);
   }
 }
@@ -1722,7 +1732,7 @@ async function loadHistory(){
       .sort((a,b) => new Date(b.closed_at || b.started_at) - new Date(a.closed_at || a.started_at));
     renderHistoryList();
   }catch(e){
-    grid.innerHTML = '<div class="loading" style="color:var(--danger)">Could not load history.</div>';
+    grid.innerHTML = '<div class="loading" style="color:var(--danger)">Could not load history.</div>' + errDetailHtml(e);
     console.error(e);
   }
 }
@@ -1809,7 +1819,7 @@ async function openHistoryDetail(id){
       </table>
     `;
   }catch(e){
-    document.getElementById('historyContent').innerHTML = '<div class="loading" style="color:var(--danger)">Could not load this list.</div>';
+    document.getElementById('historyContent').innerHTML = '<div class="loading" style="color:var(--danger)">Could not load this list.</div>' + errDetailHtml(e);
     console.error(e);
   }
 }
@@ -1877,7 +1887,7 @@ async function showFinal(){
       content.appendChild(block);
     });
   }catch(e){
-    content.innerHTML = '<div class="loading" style="color:var(--danger)">Could not build the picking list.</div>';
+    content.innerHTML = '<div class="loading" style="color:var(--danger)">Could not build the picking list.</div>' + errDetailHtml(e);
     console.error(e);
   }
 }
@@ -1991,6 +2001,10 @@ function escapeHtml(str){
   const d = document.createElement('div');
   d.textContent = str ?? '';
   return d.innerHTML;
+}
+function errDetailHtml(e){
+  const msg = (e && e.message) ? e.message : String(e);
+  return '<div class="errdetail">' + escapeHtml(msg) + '</div>';
 }
 
 /* close modals on backdrop click */

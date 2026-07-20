@@ -79,7 +79,7 @@
   .hero h2{font-size:30px;margin:0 0 6px;}
   .hero p{color:var(--text-dim);margin:0;font-size:14px;}
 
-  .tilegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  .tilegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;}
   @media(max-width:760px){.tilegrid{grid-template-columns:1fr;}}
   .tile{
     background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:26px 22px;
@@ -108,6 +108,14 @@
     border-radius:0 0 4px 4px;
   }
   .bincard h4{margin:10px 0 4px;font-size:15px;}
+  .bincard .staffline{font-family:'JetBrains Mono',monospace;color:var(--text-dim);font-size:11px;margin-top:2px;}
+  .hero .staffline{color:var(--accent);font-weight:600;}
+  .historysearch{
+    max-width:320px;padding:10px 14px;border-radius:6px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);font-size:13px;font-family:'Inter',sans-serif;
+  }
+  .historymeta-row{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--text-dim);font-size:12px;font-family:'JetBrains Mono',monospace;margin:6px 0 18px;}
+  .historymeta-row strong{color:var(--text);font-family:'Inter',sans-serif;}
   .bincard .count{font-family:'JetBrains Mono',monospace;color:var(--text-dim);font-size:12px;}
   .add-tile{
     background:transparent;border:1px dashed var(--line);border-radius:8px;padding:18px;
@@ -239,20 +247,43 @@
   .scanfail{color:var(--danger);font-size:13px;padding:8px 0;}
   .ibbarcode{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-dim);opacity:.75;margin-top:-2px;}
 
-  /* ---- picking checklist ---- */
+  /* ---- picking checklist (partial pick) ---- */
   .pickrow{
-    display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);
-    border-radius:8px;padding:14px 16px;margin-bottom:8px;
+    display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--panel);
+    border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:8px;transition:.15s;
   }
-  .pickrow input[type=checkbox]{width:21px;height:21px;accent-color:var(--accent);flex:none;cursor:pointer;}
-  .pickrow .pname{flex:1;font-size:14px;cursor:pointer;}
-  .pickrow .pname.done{text-decoration:line-through;color:var(--text-dim);}
-  .pickrow .pqty{font-family:'JetBrains Mono',monospace;color:var(--text-dim);font-size:13px;white-space:nowrap;}
+  .pickrow.partial{border-color:var(--accent);}
+  .pickrow.done{border-color:var(--green);}
+  .pickrow .pickinfo{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;}
+  .pickrow .pname{font-size:14px;}
+  .pickrow .pname.done{color:var(--text-dim);}
+  .pickrow .pbarcode{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-dim);}
+  .pickrow .pickqty{display:flex;align-items:center;gap:10px;flex:none;}
+  .pickrow .preq{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-dim);white-space:nowrap;}
+  .pickrow .stepper .qtyinput{
+    flex:1;width:54px;text-align:center;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px;
+    background:var(--panel3);height:34px;border:none;color:var(--text);-moz-appearance:textfield;
+  }
+  .pickrow .stepper .qtyinput::-webkit-outer-spin-button,
+  .pickrow .stepper .qtyinput::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .pickrow .stepper .qtyinput:focus{outline:2px solid var(--accent);outline-offset:-2px;}
+  .pickrow .pickall{padding:9px 12px;font-size:12px;white-space:nowrap;}
+  .pickrow .printqty{display:none;}
   .modal-close-row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
   .empty-hint{color:var(--text-dim);font-size:12px;text-align:center;padding:18px 0;}
 
+  /* ---- unpicked / shortfall report ---- */
+  .unpicked-select{
+    background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 14px;
+    border-radius:6px;font-size:13px;font-family:'Inter',sans-serif;
+  }
+  .reasonbadge{font-size:11px;padding:3px 8px;border-radius:20px;background:var(--panel3);color:var(--text-dim);white-space:nowrap;}
+  .reasonbadge.out{background:rgba(220,38,38,.15);color:var(--danger);}
+  .reasonbadge.low{background:rgba(184,134,11,.15);color:var(--accent-dim);}
+
   /* ---- final list ---- */
   .catblock{margin-bottom:26px;}
+
   .catblock h3{
     font-size:15px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line);
     display:flex;align-items:center;gap:8px;
@@ -282,6 +313,14 @@
     .catblock h3{color:#111;border-bottom-color:#999;}
     table.finaltable td{border-top-color:#ccc;color:#111;}
     table.finaltable th{color:#555;}
+    .hero .eyebrow{color:#555;}
+    .hero h2{color:#111;}
+    .pickrow{border-color:#999;break-inside:avoid;}
+    .pickrow .pname{color:#111;}
+    .pickrow .pbarcode,.pickrow .preq{color:#555;}
+    .pickrow .stepper,.pickrow .pickall{display:none !important;}
+    .pickrow .printqty{display:inline-block !important;font-family:'JetBrains Mono',monospace;font-weight:700;color:#111;}
+    .historymeta-row{color:#555;}
   }
 </style>
 </head>
@@ -362,7 +401,17 @@
       <div class="tile" onclick="openRetailPicking()">
         <div class="num">02 &middot; PICK</div>
         <h3>Picking List</h3>
-        <p>Work through finalised lists and tick items off as you pick.</p>
+        <p>Work through finalised lists and pick off exact quantities.</p>
+      </div>
+      <div class="tile" onclick="openUnpickedReport()">
+        <div class="num">03 &middot; REVIEW</div>
+        <h3>Unpicked Items</h3>
+        <p>See what's still outstanding across lists, checked against live stock.</p>
+      </div>
+      <div class="tile" onclick="openHistory()">
+        <div class="num">04 &middot; ARCHIVE</div>
+        <h3>History</h3>
+        <p>Completed picking sheets — who made them, who picked them, and what was picked.</p>
       </div>
     </div>
   </div>
@@ -396,6 +445,7 @@
     <div class="hero">
       <h2 id="makingTitle"></h2>
       <p>Elapsed time: <span class="mono" id="makingTimer">00:00:00</span></p>
+      <p class="staffline" id="makingMadeBy" style="display:none;"></p>
     </div>
     <div class="actionbar">
       <span class="mono" id="makingItemCount" style="color:var(--text-dim);font-size:12px;"></span>
@@ -432,11 +482,79 @@
     <div class="hero">
       <h2 id="pickingTitle"></h2>
       <p>Picking time: <span class="mono" id="pickingTimer">00:00:00</span> &middot; <span id="pickingProgress"></span></p>
+      <p class="staffline" id="pickingPickedBy" style="display:none;"></p>
+    </div>
+    <div class="actionbar no-print">
+      <span></span>
+      <div style="display:flex;gap:10px;">
+        <button class="btn-ghost" onclick="window.print()">Print</button>
+        <button class="btn-amber" onclick="downloadPickingListPDF()">Download PDF</button>
+      </div>
     </div>
     <div id="pickingItemList"></div>
-    <div style="margin-top:24px;">
+    <div style="margin-top:24px;" class="no-print">
       <button class="btn-danger-ghost" onclick="endPickingList()">End List</button>
     </div>
+  </div>
+
+  <!-- UNPICKED / SHORTFALL REPORT -->
+  <div id="view-unpicked" class="view">
+    <div class="crumbrow">
+      <button onclick="goHome()">Home</button><span class="sep">/</span>
+      <button onclick="showView('view-retail-home')">Retail List</button><span class="sep">/</span>
+      <span class="current">Unpicked Items</span>
+    </div>
+    <div class="hero">
+      <div class="eyebrow">Shortfall Review</div>
+      <h2>Unpicked &amp; partially picked items</h2>
+      <p>Requested quantity vs. what's been picked, checked against live stock, so you can see why.</p>
+    </div>
+    <div class="actionbar">
+      <select id="unpickedListSelect" class="unpicked-select" onchange="loadUnpickedReport()"></select>
+      <button class="btn-ghost" onclick="loadUnpickedReport()">Refresh</button>
+    </div>
+    <div id="unpickedContent"></div>
+  </div>
+
+  <!-- HISTORY INDEX -->
+  <div id="view-history-index" class="view">
+    <div class="crumbrow">
+      <button onclick="goHome()">Home</button><span class="sep">/</span>
+      <button onclick="showView('view-retail-home')">Retail List</button><span class="sep">/</span>
+      <span class="current">History</span>
+    </div>
+    <div class="hero">
+      <div class="eyebrow">Archive</div>
+      <h2>Picking sheet history</h2>
+      <p>Completed lists — who made them, who picked them, and the final result.</p>
+    </div>
+    <div class="actionbar">
+      <input type="text" id="historySearch" class="historysearch" placeholder="Search by list or staff name…" oninput="renderHistoryList()">
+      <button class="btn-ghost" onclick="loadHistory()">Refresh</button>
+    </div>
+    <div id="historyListGrid" class="catgrid"></div>
+  </div>
+
+  <!-- HISTORY DETAIL -->
+  <div id="view-history-detail" class="view">
+    <div class="crumbrow">
+      <button onclick="goHome()">Home</button><span class="sep">/</span>
+      <button onclick="showView('view-retail-home')">Retail List</button><span class="sep">/</span>
+      <button onclick="backToHistoryIndex()">History</button><span class="sep">/</span>
+      <span class="current" id="historyCrumb"></span>
+    </div>
+    <div class="hero">
+      <h2 id="historyTitle"></h2>
+    </div>
+    <div class="historymeta-row" id="historyMetaRow"></div>
+    <div class="actionbar no-print">
+      <span></span>
+      <div style="display:flex;gap:10px;">
+        <button class="btn-ghost" onclick="window.print()">Print</button>
+        <button class="btn-amber" onclick="downloadHistoryPDF()">Download PDF</button>
+      </div>
+    </div>
+    <div id="historyContent"></div>
   </div>
 
   <!-- WAREHOUSE (category grid) -->
@@ -551,14 +669,81 @@ let searchDebounce = null;
 let dragSrcBlock = null;
 let currentMakingList = null;
 let currentMakingItems = [];
-let makingTimerInterval = null;
 let currentPickingList = null;
 let currentPickingItems = [];
-let pickingTimerInterval = null;
 let scannerRunning = false;
 let scannerListEl = null;
 let lastScannedCode = null;
 let lastScannedAt = 0;
+let historyLists = [];
+let currentHistoryList = null;
+let currentHistoryItems = null;
+
+/* Shared active-time tracker for Making List / Picking List.
+   Counts only time actually spent with the list open on screen — pauses when the
+   tab is hidden/backgrounded and resumes on return, instead of running off wall-clock
+   time since the list was first created. Persists to the backend every ~20s so
+   closing/reopening (or losing the tab) doesn't lose more than a few seconds. */
+const activeTimer = {
+  phase: null,        // 'making' | 'picking' | null when idle
+  listId: null,
+  baseSeconds: 0,
+  sessionStart: 0,
+  displayEl: null,
+  displayInterval: null,
+  heartbeatInterval: null
+};
+function startActiveTimer(phase, listId, baseSeconds, displayElId){
+  stopActiveTimer();
+  activeTimer.phase = phase;
+  activeTimer.listId = listId;
+  activeTimer.baseSeconds = baseSeconds || 0;
+  activeTimer.sessionStart = Date.now();
+  activeTimer.displayEl = displayElId;
+  const tick = () => {
+    const el = document.getElementById(activeTimer.displayEl);
+    if(!el) return;
+    const live = activeTimer.baseSeconds + Math.floor((Date.now() - activeTimer.sessionStart) / 1000);
+    el.textContent = formatElapsed(live);
+  };
+  tick();
+  activeTimer.displayInterval = setInterval(tick, 1000);
+  activeTimer.heartbeatInterval = setInterval(() => flushActiveTimer(false), 20000);
+}
+function flushActiveTimer(useBeacon){
+  if(!activeTimer.phase || !activeTimer.listId) return;
+  const elapsed = Math.floor((Date.now() - activeTimer.sessionStart) / 1000);
+  if(elapsed <= 0) return;
+  activeTimer.baseSeconds += elapsed;
+  activeTimer.sessionStart = Date.now();
+  const url = API_BASE + 'retail/lists/' + activeTimer.listId + '/track-time';
+  const payload = JSON.stringify({ phase: activeTimer.phase, seconds: elapsed });
+  if(useBeacon && navigator.sendBeacon){
+    navigator.sendBeacon(url, new Blob([payload], { type: 'application/json' }));
+  } else {
+    fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: payload, keepalive: !!useBeacon })
+      .catch(e => console.error('time flush failed', e));
+  }
+}
+function stopActiveTimer(){
+  if(activeTimer.phase) flushActiveTimer(false);
+  clearInterval(activeTimer.displayInterval);
+  clearInterval(activeTimer.heartbeatInterval);
+  activeTimer.phase = null;
+  activeTimer.listId = null;
+  activeTimer.displayEl = null;
+  activeTimer.displayInterval = null;
+  activeTimer.heartbeatInterval = null;
+}
+document.addEventListener('visibilitychange', () => {
+  if(!activeTimer.phase) return;
+  if(document.hidden){
+    flushActiveTimer(true); // save before the tab backgrounds/closes
+  } else {
+    activeTimer.sessionStart = Date.now(); // resume counting from now, skip the hidden gap
+  }
+});
+window.addEventListener('beforeunload', () => { if(activeTimer.phase) flushActiveTimer(true); });
 const SCAN_COOLDOWN_MS = 2500;
 
 /* ============ AUTH ============ */
@@ -582,6 +767,8 @@ document.getElementById('loginPass').addEventListener('keydown', e=>{ if(e.key==
 
 /* ============ NAV ============ */
 function showView(id){
+  if(activeTimer.phase === 'making' && id !== 'view-making-detail') stopActiveTimer();
+  if(activeTimer.phase === 'picking' && id !== 'view-picking-detail') stopActiveTimer();
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   window.scrollTo(0,0);
@@ -927,6 +1114,15 @@ function addItemFromSearch(name, stock){
 /* ============ RETAIL: MAKING LIST ============ */
 function openRetailMaking(){ showView('view-making-index'); loadMakingLists(); }
 function openRetailPicking(){ showView('view-picking-index'); loadPickingLists(); }
+function openHistory(){ showView('view-history-index'); loadHistory(); }
+
+/* Remembers the last name typed in this browser so staff don't retype it every time */
+function promptStaffName(label){
+  const last = localStorage.getItem('hallan_staff_name') || '';
+  const name = (prompt(label, last) || '').trim();
+  if(name) localStorage.setItem('hallan_staff_name', name);
+  return name;
+}
 
 function formatElapsed(totalSeconds){
   const h = String(Math.floor(totalSeconds/3600)).padStart(2,'0');
@@ -959,6 +1155,7 @@ function renderMakingListCard(l){
   div.innerHTML = `
     <h4>${escapeHtml(l.list_name)}</h4>
     <div class="count">${l.item_count} item${l.item_count===1?'':'s'} &middot; ${isOpen ? 'In progress' : 'Finalised — ready for picking'}</div>
+    ${l.created_by ? `<div class="staffline">Made by ${escapeHtml(l.created_by)}</div>` : ''}
   `;
   if(isOpen){
     div.onclick = () => openMakingListDetail(l.list_id);
@@ -969,10 +1166,26 @@ function renderMakingListCard(l){
     finBtn.onclick = (e) => { e.stopPropagation(); finaliseList(l.list_id); };
     div.appendChild(finBtn);
   } else {
-    div.style.opacity = '.65';
-    div.style.cursor = 'default';
+    div.style.opacity = '.8';
+    const reopenBtn = document.createElement('button');
+    reopenBtn.className = 'btn-ghost';
+    reopenBtn.style.cssText = 'margin-top:10px;padding:8px 14px;font-size:12px;';
+    reopenBtn.textContent = 'Reopen for editing';
+    reopenBtn.onclick = (e) => { e.stopPropagation(); reopenList(l.list_id); };
+    div.appendChild(reopenBtn);
   }
   return div;
+}
+async function reopenList(id){
+  if(!confirm('Reopen this list for editing? It will move back to "In progress" and out of Picking List until you finalise it again.')) return;
+  try{
+    await apiPost('retail/lists/' + id + '/reopen', {});
+    toast('List reopened');
+    loadMakingLists();
+  }catch(e){
+    toast('Could not reopen list');
+    console.error(e);
+  }
 }
 async function startCreatingList(){
   try{
@@ -983,7 +1196,8 @@ async function startCreatingList(){
       if(editExisting){ openMakingListDetail(openList.list_id); return; }
     }
     const name = (prompt('Name this list (optional):', '') || '').trim();
-    const res = await apiPost('retail/lists/', { list_name: name || undefined });
+    const createdBy = promptStaffName('Your name (making this list):');
+    const res = await apiPost('retail/lists/', { list_name: name || undefined, created_by: createdBy || undefined });
     openMakingListDetail(res.new_id);
   }catch(e){
     toast('Could not start a new list');
@@ -1002,7 +1216,7 @@ async function finaliseList(id){
   }
 }
 function backToMakingIndex(){
-  clearInterval(makingTimerInterval);
+  stopActiveTimer();
   showView('view-making-index');
   loadMakingLists();
 }
@@ -1015,21 +1229,19 @@ async function openMakingListDetail(id){
     currentMakingItems = data.items || [];
     document.getElementById('makingCrumb').textContent = currentMakingList.list_name;
     document.getElementById('makingTitle').textContent = currentMakingList.list_name;
+    const madeByEl = document.getElementById('makingMadeBy');
+    if(currentMakingList.created_by){
+      madeByEl.textContent = 'Made by ' + currentMakingList.created_by;
+      madeByEl.style.display = 'block';
+    } else {
+      madeByEl.style.display = 'none';
+    }
     renderMakingItems();
-    startMakingTimer();
+    startActiveTimer('making', currentMakingList.list_id, currentMakingList.making_seconds || 0, 'makingTimer');
   }catch(e){
     toast('Could not open list');
     console.error(e);
   }
-}
-function startMakingTimer(){
-  clearInterval(makingTimerInterval);
-  const start = new Date(currentMakingList.started_at).getTime();
-  const tick = () => {
-    document.getElementById('makingTimer').textContent = formatElapsed(Math.max(0, Math.floor((Date.now()-start)/1000)));
-  };
-  tick();
-  makingTimerInterval = setInterval(tick, 1000);
 }
 function renderMakingItems(){
   const list = document.getElementById('makingItemList');
@@ -1084,7 +1296,7 @@ function removeMakingItem(item, block){
   apiDelete('retail/lists/' + currentMakingList.list_id + '/items/' + item.item_row_id).catch(e=>console.error(e));
 }
 function closeMakingList(){
-  clearInterval(makingTimerInterval);
+  stopActiveTimer();
   showView('view-making-index');
   loadMakingLists();
 }
@@ -1278,39 +1490,45 @@ function renderPickingListCard(l){
   const div = document.createElement('div');
   div.className = 'bincard';
   div.onclick = () => openPickingListDetail(l.list_id);
-  div.innerHTML = `<h4>${escapeHtml(l.list_name)}</h4><div class="count">${l.picked_count}/${l.item_count} picked</div>`;
+  const staffBits = [];
+  if(l.created_by) staffBits.push('Made by ' + escapeHtml(l.created_by));
+  if(l.picked_by) staffBits.push('Picking: ' + escapeHtml(l.picked_by));
+  div.innerHTML = `
+    <h4>${escapeHtml(l.list_name)}</h4>
+    <div class="count">${l.picked_count}/${l.item_count} picked</div>
+    ${staffBits.length ? `<div class="staffline">${staffBits.join(' &middot; ')}</div>` : ''}
+  `;
   return div;
 }
 function backToPickingIndex(){
-  clearInterval(pickingTimerInterval);
+  stopActiveTimer();
   showView('view-picking-index');
   loadPickingLists();
 }
 async function openPickingListDetail(id){
   showView('view-picking-detail');
   document.getElementById('pickingItemList').innerHTML = '<div class="loading">Loading…</div>';
+  const pickedBy = promptStaffName('Your name (picking this list):');
   try{
-    await apiPost('retail/lists/' + id + '/start-picking', {});
+    await apiPost('retail/lists/' + id + '/start-picking', { picked_by: pickedBy || undefined });
     const data = await apiGet('retail/lists/' + id);
     currentPickingList = data.list;
-    currentPickingItems = data.items || [];
+    currentPickingItems = (data.items || []).map(it => ({ ...it, qty_picked: normalizeQtyPicked(it) }));
     document.getElementById('pickingCrumb').textContent = currentPickingList.list_name;
     document.getElementById('pickingTitle').textContent = currentPickingList.list_name;
+    const pickedByEl = document.getElementById('pickingPickedBy');
+    if(currentPickingList.picked_by){
+      pickedByEl.textContent = 'Picked by ' + currentPickingList.picked_by;
+      pickedByEl.style.display = 'block';
+    } else {
+      pickedByEl.style.display = 'none';
+    }
     renderPickingItems();
-    startPickingTimer();
+    startActiveTimer('picking', currentPickingList.list_id, currentPickingList.picking_seconds || 0, 'pickingTimer');
   }catch(e){
     toast('Could not open list');
     console.error(e);
   }
-}
-function startPickingTimer(){
-  clearInterval(pickingTimerInterval);
-  const start = new Date(currentPickingList.pick_started_at || currentPickingList.started_at).getTime();
-  const tick = () => {
-    document.getElementById('pickingTimer').textContent = formatElapsed(Math.max(0, Math.floor((Date.now()-start)/1000)));
-  };
-  tick();
-  pickingTimerInterval = setInterval(tick, 1000);
 }
 function renderPickingItems(){
   const list = document.getElementById('pickingItemList');
@@ -1318,35 +1536,71 @@ function renderPickingItems(){
   currentPickingItems.forEach(it => list.appendChild(renderPickingRow(it)));
   updatePickingProgress();
 }
+function normalizeQtyPicked(it){
+  if(typeof it.qty_picked === 'number') return it.qty_picked;
+  return it.picked ? it.qty_added : 0;
+}
+function pickRowStateClass(it){
+  if(it.qty_added > 0 && it.qty_picked >= it.qty_added) return ' done';
+  if(it.qty_picked > 0) return ' partial';
+  return '';
+}
 function renderPickingRow(it){
   const row = document.createElement('div');
-  row.className = 'pickrow';
+  row.className = 'pickrow' + pickRowStateClass(it);
   row.innerHTML = `
-    <input type="checkbox" ${it.picked ? 'checked' : ''}>
-    <span class="pname${it.picked ? ' done' : ''}">${escapeHtml(it.item_name)}</span>
-    <span class="pqty">Qty: ${it.qty_added}</span>
+    <div class="pickinfo">
+      <span class="pname${it.qty_added > 0 && it.qty_picked >= it.qty_added ? ' done' : ''}">${escapeHtml(it.item_name)}</span>
+      ${it.barcode ? `<span class="pbarcode">#${escapeHtml(it.barcode)}</span>` : ''}
+    </div>
+    <div class="pickqty">
+      <span class="preq">Req: ${it.qty_added}</span>
+      <div class="stepper">
+        <button class="ibminus" type="button">−</button>
+        <input class="qtyinput" type="number" min="0" max="${it.qty_added}" value="${it.qty_picked}">
+        <button class="ibplus" type="button">+</button>
+      </div>
+      <button class="btn-ghost pickall" type="button">All</button>
+      <span class="printqty">Picked: ${it.qty_picked}</span>
+    </div>
   `;
-  row.querySelector('input').onchange = (e) => togglePicked(it, row, e.target.checked);
-  row.querySelector('.pname').onclick = () => {
-    const cb = row.querySelector('input');
-    cb.checked = !cb.checked;
-    togglePicked(it, row, cb.checked);
-  };
+  row.querySelector('.ibminus').onclick = () => setPickedQty(it, row, Math.max(0, it.qty_picked - 1));
+  row.querySelector('.ibplus').onclick = () => setPickedQty(it, row, Math.min(it.qty_added, it.qty_picked + 1));
+  row.querySelector('.pickall').onclick = () => setPickedQty(it, row, it.qty_added);
+  const input = row.querySelector('.qtyinput');
+  input.addEventListener('change', () => {
+    let v = parseInt(input.value, 10);
+    if(isNaN(v) || v < 0) v = 0;
+    if(v > it.qty_added) v = it.qty_added;
+    setPickedQty(it, row, v);
+  });
   return row;
 }
-function togglePicked(item, row, checked){
-  item.picked = checked ? 1 : 0;
-  row.querySelector('.pname').classList.toggle('done', checked);
+function setPickedQty(item, row, newQty){
+  item.qty_picked = newQty;
+  item.picked = newQty >= item.qty_added && item.qty_added > 0;
+  row.className = 'pickrow' + pickRowStateClass(item);
+  row.querySelector('.qtyinput').value = newQty;
+  row.querySelector('.printqty').textContent = 'Picked: ' + newQty;
+  row.querySelector('.pname').classList.toggle('done', item.qty_added > 0 && newQty >= item.qty_added);
   updatePickingProgress();
-  apiPut('retail/lists/' + currentPickingList.list_id + '/items/' + item.item_row_id, { picked: checked }).catch(e=>console.error(e));
+  apiPut('retail/lists/' + currentPickingList.list_id + '/items/' + item.item_row_id, {
+    qty_picked: newQty, picked: item.picked
+  }).catch(e=>{
+    toast('Could not save pick for ' + item.item_name);
+    console.error(e);
+  });
 }
 function updatePickingProgress(){
-  const done = currentPickingItems.filter(i=>i.picked).length;
-  document.getElementById('pickingProgress').textContent = done + '/' + currentPickingItems.length + ' picked';
+  const done = currentPickingItems.filter(i => i.qty_added > 0 && i.qty_picked >= i.qty_added).length;
+  const partial = currentPickingItems.filter(i => i.qty_picked > 0 && i.qty_picked < i.qty_added).length;
+  let txt = done + '/' + currentPickingItems.length + ' picked';
+  if(partial > 0) txt += ' · ' + partial + ' partial';
+  document.getElementById('pickingProgress').textContent = txt;
 }
 async function endPickingList(){
   if(!confirm('End this picking list? It will be marked closed.')) return;
-  clearInterval(pickingTimerInterval);
+  stopActiveTimer();
   try{
     await apiPost('retail/lists/' + currentPickingList.list_id + '/close', {});
     toast('List closed');
@@ -1354,6 +1608,208 @@ async function endPickingList(){
     loadPickingLists();
   }catch(e){
     toast('Could not close list');
+    console.error(e);
+  }
+}
+
+/* ============ UNPICKED / SHORTFALL REPORT ============ */
+async function openUnpickedReport(){
+  showView('view-unpicked');
+  const sel = document.getElementById('unpickedListSelect');
+  sel.innerHTML = '<option value="">Loading lists…</option>';
+  document.getElementById('unpickedContent').innerHTML = '';
+  try{
+    const data = await apiGet('retail/lists/');
+    const lists = (data.items || []).filter(l => l.status === 'FINALIZED' || l.status === 'CLOSED');
+    if(lists.length === 0){
+      sel.innerHTML = '<option value="">No finalised or closed lists yet</option>';
+      document.getElementById('unpickedContent').innerHTML = '<div class="empty-hint">Finalise a Making List or close a Picking List first.</div>';
+      return;
+    }
+    sel.innerHTML = '<option value="ALL">All lists</option>' +
+      lists.map(l => `<option value="${l.list_id}">${escapeHtml(l.list_name)} (${l.status === 'CLOSED' ? 'closed' : 'picking in progress'})</option>`).join('');
+    loadUnpickedReport();
+  }catch(e){
+    sel.innerHTML = '<option value="">Could not load lists</option>';
+    console.error(e);
+  }
+}
+async function loadUnpickedReport(){
+  const sel = document.getElementById('unpickedListSelect');
+  const content = document.getElementById('unpickedContent');
+  const chosen = sel.value;
+  if(!chosen) return;
+  content.innerHTML = '<div class="loading">Checking outstanding items against live stock…</div>';
+  try{
+    let listRefs;
+    if(chosen === 'ALL'){
+      const data = await apiGet('retail/lists/');
+      listRefs = (data.items || []).filter(l => l.status === 'FINALIZED' || l.status === 'CLOSED').map(l => l.list_id);
+    } else {
+      listRefs = [chosen];
+    }
+    let rows = [];
+    for(const listId of listRefs){
+      const detail = await apiGet('retail/lists/' + listId);
+      if(!detail.list) continue;
+      const items = (detail.items || [])
+        .map(it => ({ ...it, qty_picked: normalizeQtyPicked(it) }))
+        .filter(it => it.qty_picked < it.qty_added);
+      items.forEach(it => rows.push({ ...it, list_name: detail.list.list_name, list_status: detail.list.status }));
+    }
+    if(rows.length === 0){
+      content.innerHTML = '<div class="empty-hint">Nothing outstanding — everything requested has been picked.</div>';
+      return;
+    }
+    const uniqueNames = [...new Set(rows.map(r => r.item_name))];
+    const stockMap = {};
+    await Promise.all(uniqueNames.map(async name => {
+      try{
+        const s = await apiGet('stock/item/?name=' + encodeURIComponent(name));
+        stockMap[name] = (s.items && s.items[0]) ? s.items[0].quantity : null;
+      }catch(e){ stockMap[name] = null; }
+    }));
+    rows.sort((a,b) => (a.list_name||'').localeCompare(b.list_name||'') || a.item_name.localeCompare(b.item_name));
+
+    content.innerHTML = '';
+    const table = document.createElement('table');
+    table.className = 'finaltable';
+    const thead = document.createElement('thead');
+    thead.innerHTML = `<tr>
+      <th>List</th><th>Item</th><th>Barcode</th>
+      <th class="qtycell">Requested</th><th class="qtycell">Picked</th><th class="qtycell">Remaining</th>
+      <th class="qtycell">In stock now</th><th>Likely reason</th>
+    </tr>`;
+    const tbody = document.createElement('tbody');
+    rows.forEach(r=>{
+      const remaining = r.qty_added - r.qty_picked;
+      const stock = stockMap[r.item_name];
+      let reason = 'Not yet picked', reasonClass = '';
+      if(stock === null || stock === undefined){ reason = 'Stock unknown'; }
+      else if(stock <= 0){ reason = 'Out of stock'; reasonClass = 'out'; }
+      else if(stock < remaining){ reason = 'Short — only ' + stock + ' available'; reasonClass = 'low'; }
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${escapeHtml(r.list_name)}${r.list_status === 'CLOSED' ? ' <span class="tagchip" style="font-size:9px;">closed</span>' : ''}</td>
+        <td>${escapeHtml(r.item_name)}</td>
+        <td class="mono" style="font-size:11px;color:var(--text-dim);">${r.barcode ? escapeHtml(r.barcode) : '—'}</td>
+        <td class="qtycell">${r.qty_added}</td>
+        <td class="qtycell">${r.qty_picked}</td>
+        <td class="qtycell" style="font-weight:700;">${remaining}</td>
+        <td class="qtycell"><span class="val ${stockClass(stock)}">${stock===null||stock===undefined?'—':stock}</span></td>
+        <td><span class="reasonbadge ${reasonClass}">${reason}</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+    table.appendChild(thead);
+    table.appendChild(tbody);
+    content.appendChild(table);
+  }catch(e){
+    content.innerHTML = '<div class="loading" style="color:var(--danger)">Could not build the report.</div>';
+    console.error(e);
+  }
+}
+
+/* ============ HISTORY (ARCHIVE OF CLOSED LISTS) ============ */
+async function loadHistory(){
+  const grid = document.getElementById('historyListGrid');
+  grid.innerHTML = '<div class="loading">Loading history…</div>';
+  const searchBox = document.getElementById('historySearch');
+  if(searchBox) searchBox.value = '';
+  try{
+    const data = await apiGet('retail/lists/');
+    historyLists = (data.items || []).filter(l => l.status === 'CLOSED')
+      .sort((a,b) => new Date(b.closed_at || b.started_at) - new Date(a.closed_at || a.started_at));
+    renderHistoryList();
+  }catch(e){
+    grid.innerHTML = '<div class="loading" style="color:var(--danger)">Could not load history.</div>';
+    console.error(e);
+  }
+}
+function renderHistoryList(){
+  const grid = document.getElementById('historyListGrid');
+  const q = (document.getElementById('historySearch').value || '').toLowerCase().trim();
+  const filtered = !q ? historyLists : historyLists.filter(l =>
+    (l.list_name || '').toLowerCase().includes(q) ||
+    (l.created_by || '').toLowerCase().includes(q) ||
+    (l.picked_by || '').toLowerCase().includes(q)
+  );
+  if(filtered.length === 0){
+    grid.innerHTML = '<div class="empty-hint">' +
+      (historyLists.length === 0
+        ? 'No completed lists yet — a list appears here once it\'s picked and closed.'
+        : 'No matches for that search.') +
+      '</div>';
+    return;
+  }
+  grid.innerHTML = '';
+  filtered.forEach(l => grid.appendChild(renderHistoryCard(l)));
+}
+function renderHistoryCard(l){
+  const div = document.createElement('div');
+  div.className = 'bincard';
+  div.onclick = () => openHistoryDetail(l.list_id);
+  const closedDate = l.closed_at ? new Date(l.closed_at).toLocaleDateString() : '';
+  const staffBits = [];
+  if(l.created_by) staffBits.push('Made by ' + escapeHtml(l.created_by));
+  if(l.picked_by) staffBits.push('Picked by ' + escapeHtml(l.picked_by));
+  div.innerHTML = `
+    <h4>${escapeHtml(l.list_name)}</h4>
+    <div class="count">${l.item_count} item${l.item_count===1?'':'s'} &middot; closed ${closedDate}</div>
+    ${staffBits.length ? `<div class="staffline">${staffBits.join(' &middot; ')}</div>` : ''}
+  `;
+  return div;
+}
+function backToHistoryIndex(){
+  showView('view-history-index');
+}
+async function openHistoryDetail(id){
+  showView('view-history-detail');
+  document.getElementById('historyMetaRow').innerHTML = '';
+  document.getElementById('historyContent').innerHTML = '<div class="loading">Loading…</div>';
+  try{
+    const data = await apiGet('retail/lists/' + id);
+    const list = data.list;
+    const items = (data.items || []).map(it => ({ ...it, qty_picked: normalizeQtyPicked(it) }));
+    currentHistoryList = list;
+    currentHistoryItems = items;
+    document.getElementById('historyCrumb').textContent = list.list_name;
+    document.getElementById('historyTitle').textContent = list.list_name;
+
+    const meta = [];
+    if(list.created_by) meta.push('<span>Made by <strong>' + escapeHtml(list.created_by) + '</strong></span>');
+    if(list.picked_by) meta.push('<span>Picked by <strong>' + escapeHtml(list.picked_by) + '</strong></span>');
+    if(list.started_at) meta.push('<span>Started ' + new Date(list.started_at).toLocaleString() + '</span>');
+    if(list.finalized_at) meta.push('<span>Finalised ' + new Date(list.finalized_at).toLocaleString() + '</span>');
+    if(list.closed_at) meta.push('<span>Closed ' + new Date(list.closed_at).toLocaleString() + '</span>');
+    if(list.making_seconds) meta.push('<span>Making time <strong>' + formatElapsed(list.making_seconds) + '</strong></span>');
+    if(list.picking_seconds) meta.push('<span>Picking time <strong>' + formatElapsed(list.picking_seconds) + '</strong></span>');
+    document.getElementById('historyMetaRow').innerHTML = meta.join('');
+
+    const content = document.getElementById('historyContent');
+    if(items.length === 0){
+      content.innerHTML = '<div class="empty-hint">This list had no items.</div>';
+      return;
+    }
+    const rows = items.map(it => {
+      const short = it.qty_picked < it.qty_added;
+      return `
+        <tr>
+          <td>${escapeHtml(it.item_name)}</td>
+          <td class="mono" style="font-size:11px;color:var(--text-dim);">${it.barcode ? escapeHtml(it.barcode) : '—'}</td>
+          <td class="qtycell">${it.qty_added}</td>
+          <td class="qtycell">${it.qty_picked}</td>
+          <td>${short ? `<span class="reasonbadge low">${it.qty_added - it.qty_picked} short</span>` : `<span class="val ok">Complete</span>`}</td>
+        </tr>`;
+    }).join('');
+    content.innerHTML = `
+      <table class="finaltable">
+        <thead><tr><th>Item</th><th>Barcode</th><th class="qtycell">Requested</th><th class="qtycell">Picked</th><th>Result</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }catch(e){
+    document.getElementById('historyContent').innerHTML = '<div class="loading" style="color:var(--danger)">Could not load this list.</div>';
     console.error(e);
   }
 }
@@ -1468,6 +1924,66 @@ async function downloadPDF(){
     toast('Could not generate PDF');
     console.error(e);
   }
+}
+
+/* ============ RETAIL PICKING SHEET PDF (shared by Picking List + History) ============ */
+function buildRetailPickingSheetPDF(title, metaLines, items, filenamePrefix){
+  try{
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.setFontSize(16);
+    doc.text(title, 14, 18);
+    doc.setFontSize(10);
+    doc.setTextColor(120);
+    let y = 25;
+    metaLines.forEach(line=>{ doc.text(line, 14, y); y += 5; });
+    y += 3;
+    const rows = items.map(it => [
+      it.item_name,
+      it.barcode || '—',
+      String(it.qty_added),
+      String(it.qty_picked),
+      it.qty_picked >= it.qty_added ? 'Complete' : (it.qty_added - it.qty_picked) + ' short'
+    ]);
+    doc.autoTable({
+      startY: y,
+      head: [['Item', 'Barcode', 'Requested', 'Picked', 'Result']],
+      body: rows,
+      theme: 'grid',
+      headStyles: { fillColor: [30,34,42] },
+      styles: { fontSize: 9 },
+      margin: { left: 14, right: 14 }
+    });
+    doc.save(filenamePrefix + '-' + new Date().toISOString().slice(0,10) + '.pdf');
+  }catch(e){
+    toast('Could not generate PDF');
+    console.error(e);
+  }
+}
+function pickingSheetMeta(list){
+  const meta = [];
+  if(list.created_by) meta.push('Made by: ' + list.created_by);
+  if(list.picked_by) meta.push('Picked by: ' + list.picked_by);
+  meta.push('Generated ' + new Date().toLocaleString());
+  return meta;
+}
+function downloadPickingListPDF(){
+  if(!currentPickingList) return;
+  buildRetailPickingSheetPDF(
+    'Picking Sheet — ' + currentPickingList.list_name,
+    pickingSheetMeta(currentPickingList),
+    currentPickingItems,
+    'picking-sheet-' + currentPickingList.list_id
+  );
+}
+function downloadHistoryPDF(){
+  if(!currentHistoryList) return;
+  buildRetailPickingSheetPDF(
+    'Picking Sheet — ' + currentHistoryList.list_name,
+    pickingSheetMeta(currentHistoryList),
+    currentHistoryItems || [],
+    'picking-sheet-' + currentHistoryList.list_id
+  );
 }
 
 /* ============ UTIL ============ */

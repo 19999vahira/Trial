@@ -374,13 +374,33 @@
         <h3>Retail List</h3>
         <p>Scan stock to build a shop-floor list, then pick it off the shelf.</p>
       </div>
-      <div class="tile disabled">
-        <div class="stub">Coming soon</div>
-        <div class="num">03 &middot; ADHOC</div>
-        <h3>Manual List</h3>
-        <p>One-off custom picking lists. Not set up yet.</p>
+      <div class="tile" onclick="openWholesalePricing()">
+        <div class="num">03 &middot; PRICE</div>
+        <h3>Wholesale Pricing List</h3>
+        <p>Trade 3 pricing and supplier cost for Wholesale department stock.</p>
       </div>
     </div>
+  </div>
+
+  <!-- WHOLESALE PRICING LIST -->
+  <div id="view-wholesale" class="view">
+    <div class="crumbrow">
+      <button onclick="goHome()">Home</button><span class="sep">/</span>
+      <span class="current">Wholesale Pricing List</span>
+    </div>
+    <div class="hero">
+      <div class="eyebrow">Reference &middot; Trade 3</div>
+      <h2>Wholesale Pricing List</h2>
+      <p>Supplier cost vs. Trade 3 price for every Wholesale department item, synced from Vector.</p>
+    </div>
+    <div class="actionbar no-print">
+      <input type="text" id="wholesaleSearch" class="historysearch" placeholder="Search item or department…" oninput="renderWholesaleTable()">
+      <div style="display:flex;gap:10px;">
+        <button class="btn-ghost" onclick="window.print()">Print</button>
+        <button class="btn-amber" onclick="downloadWholesalePDF()">Download PDF</button>
+      </div>
+    </div>
+    <div id="wholesaleContent"></div>
   </div>
 
   <!-- RETAIL HOME (choose Making List / Picking List) -->
@@ -677,6 +697,7 @@ let scannerListEl = null;
 let lastScannedCode = null;
 let lastScannedAt = 0;
 let historyLists = [];
+let wholesaleRows = [];
 let currentHistoryList = null;
 let currentHistoryItems = null;
 
@@ -778,6 +799,111 @@ function goHome(){ showView('view-home'); }
 function openListType(type){
   if(type==='WAREHOUSE'){ showView('view-warehouse'); loadCategories(); return; }
   if(type==='RETAIL'){ showView('view-retail-home'); return; }
+}
+function openWholesalePricing(){ showView('view-wholesale'); loadWholesalePricing(); }
+
+/* ============ WHOLESALE PRICING LIST (read-only reference) ============ */
+async function loadWholesalePricing(){
+  const content = document.getElementById('wholesaleContent');
+  document.getElementById('wholesaleSearch').value = '';
+  content.innerHTML = '<div class="loading">Loading pricing list…</div>';
+  try{
+    const data = await apiGet('wholesale/pricing/');
+    wholesaleRows = data.items || [];
+    renderWholesaleTable();
+  }catch(e){
+    content.innerHTML = '<div class="loading" style="color:var(--danger)">Could not load the pricing list.</div>' + errDetailHtml(e);
+    console.error(e);
+  }
+}
+function wholesaleMarginPct(r){
+  if(!r.price_net || r.price_net <= 0 || r.suppcost_net === null || r.suppcost_net === undefined) return null;
+  return ((r.price_net - r.suppcost_net) / r.price_net) * 100;
+}
+function wholesaleMarginClass(pct){
+  if(pct === null) return '';
+  if(pct < 0) return 'out';
+  if(pct < 15) return 'low';
+  return 'ok';
+}
+function renderWholesaleTable(){
+  const content = document.getElementById('wholesaleContent');
+  const q = (document.getElementById('wholesaleSearch').value || '').toLowerCase().trim();
+  const filtered = !q ? wholesaleRows : wholesaleRows.filter(r =>
+    (r.stock_name || '').toLowerCase().includes(q) ||
+    (r.department_name || '').toLowerCase().includes(q)
+  );
+  if(wholesaleRows.length === 0){
+    content.innerHTML = '<div class="empty-hint">No wholesale pricing data yet — run the Firebird sync (test_oracle.py) first.</div>';
+    return;
+  }
+  if(filtered.length === 0){
+    content.innerHTML = '<div class="empty-hint">No matches for that search.</div>';
+    return;
+  }
+  const table = document.createElement('table');
+  table.className = 'finaltable';
+  const thead = document.createElement('thead');
+  thead.innerHTML = `<tr>
+    <th>Item</th><th>Department</th>
+    <th class="qtycell">Supplier Cost</th><th class="qtycell">Trade 3 Price</th><th class="qtycell">Margin</th>
+  </tr>`;
+  const tbody = document.createElement('tbody');
+  filtered.forEach(r=>{
+    const margin = wholesaleMarginPct(r);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${escapeHtml(r.stock_name)}</td>
+      <td>${escapeHtml(r.department_name)}</td>
+      <td class="qtycell">${r.suppcost_net === null || r.suppcost_net === undefined ? '—' : Number(r.suppcost_net).toFixed(2)}</td>
+      <td class="qtycell">${r.price_net === null || r.price_net === undefined ? '—' : Number(r.price_net).toFixed(2)}</td>
+      <td class="qtycell"><span class="val ${wholesaleMarginClass(margin)}">${margin === null ? '—' : margin.toFixed(1) + '%'}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  table.appendChild(thead);
+  table.appendChild(tbody);
+  content.innerHTML = '';
+  content.appendChild(table);
+}
+function downloadWholesalePDF(){
+  if(wholesaleRows.length === 0) return;
+  try{
+    const q = (document.getElementById('wholesaleSearch').value || '').toLowerCase().trim();
+    const rows = !q ? wholesaleRows : wholesaleRows.filter(r =>
+      (r.stock_name || '').toLowerCase().includes(q) || (r.department_name || '').toLowerCase().includes(q)
+    );
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.setFontSize(16);
+    doc.text('Wholesale Pricing List — Trade 3', 14, 18);
+    doc.setFontSize(9);
+    doc.setTextColor(120);
+    doc.text('Generated ' + new Date().toLocaleString(), 14, 24);
+    const body = rows.map(r=>{
+      const margin = wholesaleMarginPct(r);
+      return [
+        r.stock_name,
+        r.department_name,
+        r.suppcost_net === null || r.suppcost_net === undefined ? '—' : Number(r.suppcost_net).toFixed(2),
+        r.price_net === null || r.price_net === undefined ? '—' : Number(r.price_net).toFixed(2),
+        margin === null ? '—' : margin.toFixed(1) + '%'
+      ];
+    });
+    doc.autoTable({
+      startY: 30,
+      head: [['Item', 'Department', 'Supplier Cost', 'Trade 3 Price', 'Margin']],
+      body,
+      theme: 'grid',
+      headStyles: { fillColor: [30,34,42] },
+      styles: { fontSize: 9 },
+      margin: { left: 14, right: 14 }
+    });
+    doc.save('wholesale-pricing-' + new Date().toISOString().slice(0,10) + '.pdf');
+  }catch(e){
+    toast('Could not generate PDF');
+    console.error(e);
+  }
 }
 
 /* ============ TOAST ============ */

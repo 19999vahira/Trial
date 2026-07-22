@@ -413,6 +413,11 @@
         <h3>Wholesale Pricing List</h3>
         <p>Trade 3 pricing and supplier cost for Wholesale department stock.</p>
       </div>
+      <div class="tile" onclick="openLocationRoot()">
+        <div class="num">04 &middot; FIND</div>
+        <h3>Location</h3>
+        <p>Zones, shelves and rows — know exactly where every product sits.</p>
+      </div>
     </div>
   </div>
 
@@ -672,6 +677,80 @@
     </div>
     <div id="finalContent"></div>
   </div>
+
+  <!-- LOCATION: ZONES -->
+  <div id="view-location" class="view">
+    <div class="crumbrow">
+      <button onclick="goHome()">Home</button><span class="sep">/</span><span class="current">Location</span>
+    </div>
+    <div class="hero">
+      <div class="eyebrow">Warehouse Map</div>
+      <h2>Zones</h2>
+      <p>Pick a zone to see its shelves, or create a new one.</p>
+    </div>
+    <div class="catgrid" id="zoneGrid">
+      <div class="loading">Loading zones…</div>
+    </div>
+  </div>
+
+  <!-- LOCATION: SHELVES WITHIN A ZONE -->
+  <div id="view-zone" class="view">
+    <div class="crumbrow">
+      <button onclick="goHome()">Home</button><span class="sep">/</span>
+      <button onclick="openLocationRoot()">Location</button><span class="sep">/</span>
+      <span class="current" id="zoneCrumb">Zone</span>
+    </div>
+    <div class="hero">
+      <div class="eyebrow" id="zoneEyebrow">Zone</div>
+      <h2 id="zoneTitle">Zone</h2>
+      <p>Pick a shelf to see its rows, or create a new one.</p>
+    </div>
+    <div class="catgrid" id="shelfGrid">
+      <div class="loading">Loading shelves…</div>
+    </div>
+  </div>
+
+  <!-- LOCATION: ROWS WITHIN A SHELF -->
+  <div id="view-shelf" class="view">
+    <div class="crumbrow">
+      <button onclick="goHome()">Home</button><span class="sep">/</span>
+      <button onclick="openLocationRoot()">Location</button><span class="sep">/</span>
+      <button onclick="reopenCurrentZone()" id="shelfZoneCrumb">Zone</button><span class="sep">/</span>
+      <span class="current" id="shelfCrumb">Shelf</span>
+    </div>
+    <div class="hero">
+      <div class="eyebrow" id="shelfEyebrow">Shelf</div>
+      <h2 id="shelfTitle">Shelf</h2>
+      <p>Each row (A, B, C…) holds its own products. Pick a row, or create a new one.</p>
+    </div>
+    <div class="catgrid" id="rowGrid">
+      <div class="loading">Loading rows…</div>
+    </div>
+  </div>
+
+  <!-- LOCATION: ROW DETAIL (barcode + products) -->
+  <div id="view-row" class="view">
+    <div class="crumbrow">
+      <button onclick="goHome()">Home</button><span class="sep">/</span>
+      <button onclick="openLocationRoot()">Location</button><span class="sep">/</span>
+      <button onclick="reopenCurrentZone()" id="rowZoneCrumb">Zone</button><span class="sep">/</span>
+      <button onclick="reopenCurrentShelf()" id="rowShelfCrumb">Shelf</button><span class="sep">/</span>
+      <span class="current" id="rowCrumb">Row</span>
+    </div>
+    <div class="hero">
+      <div class="eyebrow" id="rowEyebrow">Row</div>
+      <h2 id="rowTitle">Row</h2>
+      <p>Scan or search to add products stored on this row.</p>
+    </div>
+    <div class="actionbar">
+      <span class="mono" id="rowBarcodeLabel" style="color:var(--text-dim);font-size:12px;cursor:pointer;" onclick="editRowBarcode()" title="Click to set this row's own location barcode">Location barcode: —</span>
+      <div style="display:flex;gap:10px;">
+        <button class="btn-ghost" onclick="openScanner('location')">Scan Product</button>
+        <button class="btn-amber" onclick="openAddLocationProductModal()">+ Add Product</button>
+      </div>
+    </div>
+    <div id="rowProductList"></div>
+  </div>
 </div>
 
 <!-- ADD CATEGORY MODAL -->
@@ -696,6 +775,58 @@
     <div class="searchresults" id="searchResults"></div>
     <div class="modal-close-row">
       <button class="btn-ghost" onclick="closeModal('modalAddItem')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD ZONE MODAL -->
+<div class="modal-backdrop" id="modalAddZone">
+  <div class="modal">
+    <h3>New zone</h3>
+    <p class="modal-sub">e.g. Zone 1, Zone 2, Zone 3</p>
+    <input type="text" id="newZoneName" placeholder="Zone name" onkeydown="if(event.key==='Enter')submitAddZone()">
+    <div class="modal-close-row">
+      <button class="btn-ghost" onclick="closeModal('modalAddZone')">Cancel</button>
+      <button class="btn-amber" onclick="submitAddZone()">Add zone</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD SHELF MODAL -->
+<div class="modal-backdrop" id="modalAddShelf">
+  <div class="modal">
+    <h3>New shelf</h3>
+    <p class="modal-sub">e.g. Shelf 1, Shelf 2</p>
+    <input type="text" id="newShelfName" placeholder="Shelf name" onkeydown="if(event.key==='Enter')submitAddShelf()">
+    <div class="modal-close-row">
+      <button class="btn-ghost" onclick="closeModal('modalAddShelf')">Cancel</button>
+      <button class="btn-amber" onclick="submitAddShelf()">Add shelf</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD ROW MODAL -->
+<div class="modal-backdrop" id="modalAddRow">
+  <div class="modal">
+    <h3>New row</h3>
+    <p class="modal-sub">e.g. Row A, Row B, Row C — each letter is one row on this shelf</p>
+    <input type="text" id="newRowName" placeholder="Row name" onkeydown="if(event.key==='Enter')submitAddRow()">
+    <div class="modal-close-row">
+      <button class="btn-ghost" onclick="closeModal('modalAddRow')">Cancel</button>
+      <button class="btn-amber" onclick="submitAddRow()">Add row</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD LOCATION PRODUCT MODAL -->
+<div class="modal-backdrop" id="modalAddLocationProduct">
+  <div class="modal">
+    <h3>Add product</h3>
+    <p class="modal-sub">Start typing to search live stock</p>
+    <input type="text" id="locProductSearchInput" placeholder="Search item name…" oninput="onLocationProductSearch()">
+    <div class="searchresults" id="locProductSearchResults"></div>
+    <div class="modal-close-row">
+      <button class="btn-ghost" onclick="closeModal('modalAddLocationProduct')">Close</button>
     </div>
   </div>
 </div>
@@ -754,12 +885,21 @@ let scannerRunning = false;
 let scannerListEl = null;
 let lastScannedCode = null;
 let lastScannedAt = 0;
-let scannerTarget = 'retail'; // 'retail' (Making List) or 'warehouse' (Warehouse category)
+let scannerTarget = 'retail'; // 'retail' (Making List), 'warehouse' (Warehouse category), or 'location' (Location row)
 let historyLists = [];
 let wholesaleRows = [];
 let wholesaleAdjust = {}; // keyed by stock_name -> { margin, price } — session-only, not saved to the database
 let currentHistoryList = null;
 let currentHistoryItems = null;
+
+/* ---- LOCATION (Zone > Shelf > Row > Products) ---- */
+let zones = [];
+let currentZone = null;
+let shelves = [];
+let currentShelf = null;
+let rows = [];
+let currentRow = null;
+let currentRowProducts = [];
 
 /* Shared active-time tracker for Making List / Picking List.
    Counts only time actually spent with the list open on screen — pauses when the
@@ -1485,6 +1625,487 @@ function addItemFromSearch(name, stock){
   addItemOptimistic(name, stock);
 }
 
+/* ============ LOCATION: ZONES ============ */
+function openLocationRoot(){ showView('view-location'); loadZones(); }
+function saveZoneOrder(){
+  const order = [...document.querySelectorAll('#zoneGrid .bincard')].map(el => el.dataset.zoneId);
+  localStorage.setItem('hallan_zone_order', JSON.stringify(order));
+}
+async function loadZones(){
+  const grid = document.getElementById('zoneGrid');
+  grid.innerHTML = '<div class="loading">Loading zones…</div>';
+  try{
+    const data = await apiGet('location/zones/');
+    let z = data.items || [];
+    z = sortByStoredOrder(z, getStoredOrder('hallan_zone_order'), x => x.zone_id);
+    zones = z;
+    renderZoneGrid();
+  }catch(e){
+    grid.innerHTML = '<div class="loading" style="color:var(--danger)">Could not load zones.</div>' + errDetailHtml(e);
+    console.error(e);
+  }
+}
+function renderZoneGrid(){
+  const grid = document.getElementById('zoneGrid');
+  grid.innerHTML = '';
+  zones.forEach(z=>{
+    const div = document.createElement('div');
+    div.className = 'bincard';
+    div.draggable = true;
+    div.dataset.zoneId = z.zone_id;
+    div.onclick = () => openZone(z);
+    div.innerHTML = `
+      <div class="bincard-actions">
+        <button class="cardicon rename" type="button" title="Rename zone">&#9998;</button>
+        <button class="cardicon delete" type="button" title="Delete zone">&#10005;</button>
+      </div>
+      <h4>${escapeHtml(z.zone_name)}</h4>
+      <div class="count">ZONE-${String(z.zone_id).padStart(3,'0')}</div>
+    `;
+    div.querySelector('.cardicon.rename').onclick = (e) => { e.stopPropagation(); renameZone(z); };
+    div.querySelector('.cardicon.delete').onclick = (e) => { e.stopPropagation(); deleteZoneConfirm(z); };
+    attachDragHandlers(div, saveZoneOrder);
+    grid.appendChild(div);
+  });
+  const addTile = document.createElement('div');
+  addTile.className = 'add-tile';
+  addTile.onclick = () => openModal('modalAddZone');
+  addTile.innerHTML = `<div class="plus">+</div><div>Add zone</div>`;
+  grid.appendChild(addTile);
+}
+async function renameZone(z){
+  const newName = prompt('Rename zone:', z.zone_name);
+  if(newName === null) return;
+  const trimmed = newName.trim();
+  if(!trimmed || trimmed === z.zone_name) return;
+  try{
+    await apiPut('location/zones/' + z.zone_id, { zone_name: trimmed });
+    toast('Zone renamed');
+    loadZones();
+  }catch(e){
+    toast('Could not rename zone');
+    console.error(e);
+  }
+}
+async function deleteZoneConfirm(z){
+  if(!confirm('Delete "' + z.zone_name + '"? This removes the zone and every shelf, row and product filed under it. This cannot be undone.')) return;
+  try{
+    await apiDelete('location/zones/' + z.zone_id);
+    toast('Zone deleted');
+    loadZones();
+  }catch(e){
+    toast('Could not delete zone');
+    console.error(e);
+  }
+}
+async function submitAddZone(){
+  const name = document.getElementById('newZoneName').value.trim();
+  if(!name){ return; }
+  try{
+    await apiPost('location/zones/', { zone_name: name });
+    document.getElementById('newZoneName').value = '';
+    closeModal('modalAddZone');
+    toast('Zone added');
+    loadZones();
+  }catch(e){
+    toast('Could not add zone');
+    console.error(e);
+  }
+}
+
+/* ============ LOCATION: SHELVES ============ */
+function reopenCurrentZone(){ if(currentZone) openZone(currentZone); }
+async function openZone(z){
+  currentZone = z;
+  document.getElementById('zoneCrumb').textContent = z.zone_name;
+  document.getElementById('zoneTitle').textContent = z.zone_name;
+  document.getElementById('zoneEyebrow').textContent = 'ZONE-' + String(z.zone_id).padStart(3,'0');
+  showView('view-zone');
+  await loadShelvesForZone();
+}
+function saveShelfOrder(){
+  if(!currentZone) return;
+  const order = [...document.querySelectorAll('#shelfGrid .bincard')].map(el => el.dataset.shelfId);
+  localStorage.setItem('hallan_shelf_order_' + currentZone.zone_id, JSON.stringify(order));
+}
+async function loadShelvesForZone(){
+  const grid = document.getElementById('shelfGrid');
+  grid.innerHTML = '<div class="loading">Loading shelves…</div>';
+  try{
+    const data = await apiGet('location/shelves/');
+    let s = (data.items || []).filter(x => x.zone_id === currentZone.zone_id);
+    s = sortByStoredOrder(s, getStoredOrder('hallan_shelf_order_' + currentZone.zone_id), x => x.shelf_id);
+    shelves = s;
+    renderShelfGrid();
+  }catch(e){
+    grid.innerHTML = '<div class="loading" style="color:var(--danger)">Could not load shelves.</div>' + errDetailHtml(e);
+    console.error(e);
+  }
+}
+function renderShelfGrid(){
+  const grid = document.getElementById('shelfGrid');
+  grid.innerHTML = '';
+  shelves.forEach(s=>{
+    const div = document.createElement('div');
+    div.className = 'bincard';
+    div.draggable = true;
+    div.dataset.shelfId = s.shelf_id;
+    div.onclick = () => openShelf(s);
+    div.innerHTML = `
+      <div class="bincard-actions">
+        <button class="cardicon rename" type="button" title="Rename shelf">&#9998;</button>
+        <button class="cardicon delete" type="button" title="Delete shelf">&#10005;</button>
+      </div>
+      <h4>${escapeHtml(s.shelf_name)}</h4>
+      <div class="count">SHELF-${String(s.shelf_id).padStart(3,'0')}</div>
+    `;
+    div.querySelector('.cardicon.rename').onclick = (e) => { e.stopPropagation(); renameShelf(s); };
+    div.querySelector('.cardicon.delete').onclick = (e) => { e.stopPropagation(); deleteShelfConfirm(s); };
+    attachDragHandlers(div, saveShelfOrder);
+    grid.appendChild(div);
+  });
+  const addTile = document.createElement('div');
+  addTile.className = 'add-tile';
+  addTile.onclick = () => openModal('modalAddShelf');
+  addTile.innerHTML = `<div class="plus">+</div><div>Add shelf</div>`;
+  grid.appendChild(addTile);
+}
+async function renameShelf(s){
+  const newName = prompt('Rename shelf:', s.shelf_name);
+  if(newName === null) return;
+  const trimmed = newName.trim();
+  if(!trimmed || trimmed === s.shelf_name) return;
+  try{
+    await apiPut('location/shelves/' + s.shelf_id, { shelf_name: trimmed });
+    toast('Shelf renamed');
+    loadShelvesForZone();
+  }catch(e){
+    toast('Could not rename shelf');
+    console.error(e);
+  }
+}
+async function deleteShelfConfirm(s){
+  if(!confirm('Delete "' + s.shelf_name + '"? This removes the shelf and every row and product filed under it. This cannot be undone.')) return;
+  try{
+    await apiDelete('location/shelves/' + s.shelf_id);
+    toast('Shelf deleted');
+    loadShelvesForZone();
+  }catch(e){
+    toast('Could not delete shelf');
+    console.error(e);
+  }
+}
+async function submitAddShelf(){
+  const name = document.getElementById('newShelfName').value.trim();
+  if(!name || !currentZone){ return; }
+  try{
+    await apiPost('location/shelves/', { zone_id: currentZone.zone_id, shelf_name: name });
+    document.getElementById('newShelfName').value = '';
+    closeModal('modalAddShelf');
+    toast('Shelf added');
+    loadShelvesForZone();
+  }catch(e){
+    toast('Could not add shelf');
+    console.error(e);
+  }
+}
+
+/* ============ LOCATION: ROWS ============ */
+function reopenCurrentShelf(){ if(currentShelf) openShelf(currentShelf); }
+async function openShelf(s){
+  currentShelf = s;
+  document.getElementById('shelfZoneCrumb').textContent = currentZone.zone_name;
+  document.getElementById('shelfCrumb').textContent = s.shelf_name;
+  document.getElementById('shelfTitle').textContent = s.shelf_name;
+  document.getElementById('shelfEyebrow').textContent = 'SHELF-' + String(s.shelf_id).padStart(3,'0');
+  showView('view-shelf');
+  await loadRowsForShelf();
+}
+function saveRowOrder(){
+  if(!currentShelf) return;
+  const order = [...document.querySelectorAll('#rowGrid .bincard')].map(el => el.dataset.rowId2);
+  localStorage.setItem('hallan_row_order_' + currentShelf.shelf_id, JSON.stringify(order));
+}
+async function loadRowsForShelf(){
+  const grid = document.getElementById('rowGrid');
+  grid.innerHTML = '<div class="loading">Loading rows…</div>';
+  try{
+    const data = await apiGet('location/rows/');
+    let r = (data.items || []).filter(x => x.shelf_id === currentShelf.shelf_id);
+    r = sortByStoredOrder(r, getStoredOrder('hallan_row_order_' + currentShelf.shelf_id), x => x.row_id);
+    rows = r;
+    renderRowGrid();
+  }catch(e){
+    grid.innerHTML = '<div class="loading" style="color:var(--danger)">Could not load rows.</div>' + errDetailHtml(e);
+    console.error(e);
+  }
+}
+function renderRowGrid(){
+  const grid = document.getElementById('rowGrid');
+  grid.innerHTML = '';
+  rows.forEach(r=>{
+    const div = document.createElement('div');
+    div.className = 'bincard';
+    div.draggable = true;
+    div.dataset.rowId2 = r.row_id;
+    div.onclick = () => openRow(r);
+    div.innerHTML = `
+      <div class="bincard-actions">
+        <button class="cardicon rename" type="button" title="Rename row">&#9998;</button>
+        <button class="cardicon delete" type="button" title="Delete row">&#10005;</button>
+      </div>
+      <h4>Row ${escapeHtml(r.row_name)}</h4>
+      <div class="count">${r.barcode ? ('#' + escapeHtml(r.barcode)) : 'No barcode set'}</div>
+    `;
+    div.querySelector('.cardicon.rename').onclick = (e) => { e.stopPropagation(); renameRow(r); };
+    div.querySelector('.cardicon.delete').onclick = (e) => { e.stopPropagation(); deleteRowConfirm(r); };
+    attachDragHandlers(div, saveRowOrder);
+    grid.appendChild(div);
+  });
+  const addTile = document.createElement('div');
+  addTile.className = 'add-tile';
+  addTile.onclick = () => openModal('modalAddRow');
+  addTile.innerHTML = `<div class="plus">+</div><div>Add row</div>`;
+  grid.appendChild(addTile);
+}
+async function renameRow(r){
+  const newName = prompt('Rename row:', r.row_name);
+  if(newName === null) return;
+  const trimmed = newName.trim();
+  if(!trimmed || trimmed === r.row_name) return;
+  try{
+    await apiPut('location/rows/' + r.row_id, { row_name: trimmed });
+    toast('Row renamed');
+    loadRowsForShelf();
+  }catch(e){
+    toast('Could not rename row');
+    console.error(e);
+  }
+}
+async function deleteRowConfirm(r){
+  if(!confirm('Delete Row ' + r.row_name + '? This removes the row and every product filed under it. This cannot be undone.')) return;
+  try{
+    await apiDelete('location/rows/' + r.row_id);
+    toast('Row deleted');
+    loadRowsForShelf();
+  }catch(e){
+    toast('Could not delete row');
+    console.error(e);
+  }
+}
+async function submitAddRow(){
+  const name = document.getElementById('newRowName').value.trim();
+  if(!name || !currentShelf){ return; }
+  try{
+    await apiPost('location/rows/', { shelf_id: currentShelf.shelf_id, row_name: name });
+    document.getElementById('newRowName').value = '';
+    closeModal('modalAddRow');
+    toast('Row added');
+    loadRowsForShelf();
+  }catch(e){
+    toast('Could not add row');
+    console.error(e);
+  }
+}
+
+/* ============ LOCATION: ROW DETAIL / PRODUCTS ============ */
+async function openRow(r){
+  currentRow = r;
+  document.getElementById('rowZoneCrumb').textContent = currentZone.zone_name;
+  document.getElementById('rowShelfCrumb').textContent = currentShelf.shelf_name;
+  document.getElementById('rowCrumb').textContent = 'Row ' + r.row_name;
+  document.getElementById('rowTitle').textContent = currentShelf.shelf_name + ' — Row ' + r.row_name;
+  document.getElementById('rowEyebrow').textContent = currentZone.zone_name;
+  updateRowBarcodeLabel();
+  showView('view-row');
+  await loadProductsForRow();
+}
+function updateRowBarcodeLabel(){
+  const el = document.getElementById('rowBarcodeLabel');
+  el.textContent = 'Location barcode: ' + (currentRow.barcode ? currentRow.barcode : '— (tap to set)');
+}
+async function editRowBarcode(){
+  const newCode = prompt('Set the location barcode for this row (leave blank to clear):', currentRow.barcode || '');
+  if(newCode === null) return;
+  const trimmed = newCode.trim();
+  try{
+    await apiPut('location/rows/' + currentRow.row_id, { barcode: trimmed || null });
+    currentRow.barcode = trimmed || null;
+    updateRowBarcodeLabel();
+    toast('Row barcode saved');
+  }catch(e){
+    toast('Could not save row barcode');
+    console.error(e);
+  }
+}
+function saveProductOrder(){
+  if(!currentRow) return;
+  const order = [...document.querySelectorAll('#rowProductList .itemblock')].map(el => el.dataset.prodId);
+  localStorage.setItem('hallan_product_order_' + currentRow.row_id, JSON.stringify(order));
+}
+async function loadProductsForRow(){
+  const list = document.getElementById('rowProductList');
+  list.className = 'itemblocks';
+  list.innerHTML = '<div class="loading">Loading products…</div>';
+  try{
+    const data = await apiGet('location/products/');
+    let p = (data.items || []).filter(x => x.row_id === currentRow.row_id);
+    p = sortByStoredOrder(p, getStoredOrder('hallan_product_order_' + currentRow.row_id), x => x.product_row_id);
+    currentRowProducts = p;
+    list.innerHTML = '';
+    p.forEach(it => list.appendChild(renderProductBlock(it)));
+    list.appendChild(renderAddProductTile());
+  }catch(e){
+    list.innerHTML = '<div class="loading" style="color:var(--danger)">Could not load products.</div>' + errDetailHtml(e);
+    console.error(e);
+    currentRowProducts = [];
+  }
+}
+function renderProductBlock(it){
+  const block = document.createElement('div');
+  block.className = 'itemblock';
+  block.draggable = true;
+  block.dataset.prodId = it.product_row_id;
+  block.title = it.item_name;
+  block.innerHTML = `
+    <button class="ibdel" title="Remove">✕</button>
+    <div class="ibname"></div>
+    <div class="ibbarcode"></div>
+    <div class="stepper">
+      <button class="ibminus" type="button">−</button>
+      <div class="qty"></div>
+      <button class="ibplus" type="button">+</button>
+    </div>
+  `;
+  block.querySelector('.ibname').textContent = it.item_name;
+  block.querySelector('.ibbarcode').textContent = it.barcode ? ('#' + it.barcode) : '';
+  block.querySelector('.qty').textContent = it.quantity;
+  block.querySelector('.ibdel').onclick = () => removeProductBlock(it, block);
+  block.querySelector('.ibminus').onclick = () => changeProductQty(it, block, -1);
+  block.querySelector('.ibplus').onclick = () => changeProductQty(it, block, 1);
+  attachDragHandlers(block, saveProductOrder);
+  return block;
+}
+function renderAddProductTile(){
+  const tile = document.createElement('div');
+  tile.className = 'add-block-tile';
+  tile.onclick = () => openAddLocationProductModal();
+  tile.innerHTML = `<div class="plus">+</div><div>Add product</div>`;
+  return tile;
+}
+function changeProductQty(item, block, delta){
+  const newQty = Math.max(0, item.quantity + delta);
+  if(newQty === item.quantity) return;
+  item.quantity = newQty;
+  block.querySelector('.qty').textContent = newQty;
+  apiPut('location/products/' + item.product_row_id, { quantity: newQty }).catch(e=>{
+    toast('Could not save quantity — will retry');
+    console.error(e);
+  });
+}
+function removeProductBlock(item, block){
+  block.remove();
+  currentRowProducts = currentRowProducts.filter(i => i !== item);
+  saveProductOrder();
+  apiDelete('location/products/' + item.product_row_id).catch(e=>{
+    toast('Could not remove product, restoring');
+    console.error(e);
+    currentRowProducts.push(item);
+    const list = document.getElementById('rowProductList');
+    const tile = list.querySelector('.add-block-tile');
+    const restored = renderProductBlock(item);
+    if(tile) list.insertBefore(restored, tile); else list.appendChild(restored);
+    saveProductOrder();
+  });
+}
+function addLocationProductOptimistic(name, stockid, barcode, qty){
+  const existing = currentRowProducts.find(it => (it.item_name || '').toLowerCase().trim() === name.toLowerCase().trim());
+  if(existing){
+    const block = document.querySelector('#rowProductList .itemblock[data-prod-id="' + CSS.escape(String(existing.product_row_id)) + '"]');
+    if(block){ changeProductQty(existing, block, qty); }
+    else{
+      existing.quantity += qty;
+      apiPut('location/products/' + existing.product_row_id, { quantity: existing.quantity }).catch(e=>console.error(e));
+    }
+    toast(name + ' already on this row — quantity increased');
+    return;
+  }
+  const tempItem = {
+    product_row_id: 'tmp-' + Date.now() + '-' + Math.random().toString(36).slice(2),
+    item_name: name, quantity: qty, stockid: stockid || null, barcode: barcode || null,
+    row_id: currentRow.row_id
+  };
+  currentRowProducts.push(tempItem);
+  const list = document.getElementById('rowProductList');
+  list.className = 'itemblocks';
+  if(list.querySelector('.loading')) list.innerHTML = '';
+  const tile = list.querySelector('.add-block-tile');
+  const block = renderProductBlock(tempItem);
+  if(tile) list.insertBefore(block, tile); else { list.appendChild(block); list.appendChild(renderAddProductTile()); }
+  saveProductOrder();
+
+  apiPost('location/products/', { row_id: currentRow.row_id, item_name: name, stockid: stockid || null, barcode: barcode || null, quantity: qty })
+    .then(()=> apiGet('location/products/'))
+    .then(data=>{
+      const items = (data.items || []).filter(i => i.row_id === currentRow.row_id);
+      const match = items.find(i => (i.item_name || '').toLowerCase().trim() === name.toLowerCase().trim());
+      if(match){
+        tempItem.product_row_id = match.product_row_id;
+        block.dataset.prodId = match.product_row_id;
+        saveProductOrder();
+      }
+    })
+    .catch(e=>{
+      toast('Could not add ' + name);
+      console.error(e);
+      block.remove();
+      currentRowProducts = currentRowProducts.filter(i => i !== tempItem);
+    });
+}
+function openAddLocationProductModal(){
+  document.getElementById('locProductSearchInput').value = '';
+  document.getElementById('locProductSearchResults').innerHTML = '';
+  openModal('modalAddLocationProduct');
+  setTimeout(()=>document.getElementById('locProductSearchInput').focus(), 80);
+}
+function onLocationProductSearch(){
+  clearTimeout(searchDebounce);
+  const q = document.getElementById('locProductSearchInput').value.trim();
+  const results = document.getElementById('locProductSearchResults');
+  if(q.length < 2){ results.innerHTML = ''; return; }
+  results.innerHTML = '<div class="empty-hint">Searching…</div>';
+  searchDebounce = setTimeout(async ()=>{
+    try{
+      const data = await apiGet('stock/search/?q=' + encodeURIComponent(q));
+      const items = data.items || [];
+      if(items.length === 0){
+        results.innerHTML = '<div class="empty-hint">No matches in vestock</div>';
+        return;
+      }
+      results.innerHTML = '';
+      items.forEach(it=>{
+        const div = document.createElement('div');
+        div.className = 'searchresult';
+        div.innerHTML = `<div class="sname">${escapeHtml(it.name)}</div><div class="sstock">${it.quantity} in stock</div>`;
+        div.onclick = () => addLocationProductFromSearch(it.name);
+        results.appendChild(div);
+      });
+    }catch(e){
+      results.innerHTML = '<div class="empty-hint" style="color:var(--danger)">Search failed</div>';
+      console.error(e);
+    }
+  }, 300);
+}
+function addLocationProductFromSearch(name){
+  closeModal('modalAddLocationProduct');
+  addLocationProductOptimistic(name, null, null, 1);
+}
+function addScannedItemToRow(stock, qty){
+  if(!currentRow) return;
+  addLocationProductOptimistic(stock.name, stock.stockid || null, stock.barcode || null, qty);
+  toast(stock.name + ' added to Row ' + currentRow.row_name);
+}
+
 /* ============ RETAIL: MAKING LIST ============ */
 function openRetailMaking(){ showView('view-making-index'); loadMakingLists(); }
 function openRetailPicking(){ showView('view-picking-index'); loadPickingLists(); }
@@ -1706,6 +2327,8 @@ function openScanner(target){
   const sub = document.getElementById('scannerSubtitle');
   if(scannerTarget === 'warehouse' && currentCategory){
     sub.textContent = 'Adding to "' + currentCategory.category_name + '" — point the camera at a barcode, or type it in below';
+  } else if(scannerTarget === 'location' && currentRow){
+    sub.textContent = 'Adding to Row ' + currentRow.row_name + ' (' + currentShelf.shelf_name + ', ' + currentZone.zone_name + ') — point the camera at a barcode, or type it in below';
   } else if(scannerTarget === 'retail' && currentMakingList){
     sub.textContent = 'Adding to "' + currentMakingList.list_name + '" — point the camera at a barcode, or type it in below';
   } else {
@@ -1823,6 +2446,7 @@ function renderScanResultCard(stock, scannedCode){
   };
   card.querySelector('.btn-amber').onclick = () => {
     if(scannerTarget === 'warehouse'){ addScannedItemToWarehouseCategory(stock, qty); }
+    else if(scannerTarget === 'location'){ addScannedItemToRow(stock, qty); }
     else { addScannedItemToMakingList(stock, qty); }
     card.remove();
     resumeCameraScanner();

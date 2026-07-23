@@ -165,6 +165,8 @@
   }
   .itemblock .ibstock{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-dim);height:15px;}
   .itemblock .ibstock .val{font-weight:700;}
+  .productblock{padding-bottom:12px;}
+  .productblock .ibbarcode{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-dim);}
   .stepper{
     display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;
   }
@@ -280,6 +282,26 @@
   .pickrow .printqty{display:none;}
   .modal-close-row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
   .empty-hint{color:var(--text-dim);font-size:12px;text-align:center;padding:18px 0;}
+  .stockinfo-search{
+    width:100%;max-width:520px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;
+    padding:12px 14px;color:var(--text);font-size:14px;margin-bottom:6px;
+  }
+  .stockinfo-search:focus{outline:none;border-color:var(--accent);}
+  #stockInfoResults{max-width:520px;}
+  .stockdetailcard{
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:18px 20px;margin-top:18px;max-width:520px;
+  }
+  .stockdetailcard .sdname{font-size:17px;font-weight:700;margin-bottom:10px;}
+  .stockdetailcard .sdrow{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:13px;}
+  .stockdetailcard .sdrow:first-of-type{border-top:none;}
+  .stockdetailcard .sdlabel{color:var(--text-dim);}
+  .stockdetailcard .sdval{font-family:'JetBrains Mono',monospace;text-align:right;}
+  .locchip{
+    display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:20px;padding:6px 12px;font-size:12px;margin:4px 6px 0 0;
+  }
+  .locchips{margin-top:8px;}
 
   /* ---- unpicked / shortfall report ---- */
   .unpicked-select{
@@ -417,6 +439,11 @@
         <div class="num">04 &middot; FIND</div>
         <h3>Location</h3>
         <p>Zones, shelves and rows — know exactly where every product sits.</p>
+      </div>
+      <div class="tile" onclick="openStockInfo()">
+        <div class="num">05 &middot; LOOKUP</div>
+        <h3>Stock Info</h3>
+        <p>Search by name or barcode to see a product's details and where it's stored.</p>
       </div>
     </div>
   </div>
@@ -750,6 +777,21 @@
       </div>
     </div>
     <div id="rowProductList"></div>
+  </div>
+
+  <!-- STOCK INFO -->
+  <div id="view-stockinfo" class="view">
+    <div class="crumbrow">
+      <button onclick="goHome()">Home</button><span class="sep">/</span><span class="current">Stock Info</span>
+    </div>
+    <div class="hero">
+      <div class="eyebrow">Product Lookup</div>
+      <h2>Stock Info</h2>
+      <p>Search by product name or scan/type a barcode. Tap a result to see its details and where it's stored.</p>
+    </div>
+    <input type="text" class="stockinfo-search" id="stockInfoSearchInput" placeholder="Search by name or barcode…" oninput="onStockInfoSearch()">
+    <div class="searchresults" id="stockInfoResults"></div>
+    <div id="stockInfoDetail"></div>
   </div>
 </div>
 
@@ -1963,7 +2005,7 @@ async function loadProductsForRow(){
 }
 function renderProductBlock(it){
   const block = document.createElement('div');
-  block.className = 'itemblock';
+  block.className = 'itemblock productblock';
   block.draggable = true;
   block.dataset.prodId = it.product_row_id;
   block.title = it.item_name;
@@ -1971,18 +2013,10 @@ function renderProductBlock(it){
     <button class="ibdel" title="Remove">✕</button>
     <div class="ibname"></div>
     <div class="ibbarcode"></div>
-    <div class="stepper">
-      <button class="ibminus" type="button">−</button>
-      <div class="qty"></div>
-      <button class="ibplus" type="button">+</button>
-    </div>
   `;
   block.querySelector('.ibname').textContent = it.item_name;
-  block.querySelector('.ibbarcode').textContent = it.barcode ? ('#' + it.barcode) : '';
-  block.querySelector('.qty').textContent = it.quantity;
+  block.querySelector('.ibbarcode').textContent = it.barcode ? ('#' + it.barcode) : 'No barcode on file';
   block.querySelector('.ibdel').onclick = () => removeProductBlock(it, block);
-  block.querySelector('.ibminus').onclick = () => changeProductQty(it, block, -1);
-  block.querySelector('.ibplus').onclick = () => changeProductQty(it, block, 1);
   attachDragHandlers(block, saveProductOrder);
   return block;
 }
@@ -1992,16 +2026,6 @@ function renderAddProductTile(){
   tile.onclick = () => openAddLocationProductModal();
   tile.innerHTML = `<div class="plus">+</div><div>Add product</div>`;
   return tile;
-}
-function changeProductQty(item, block, delta){
-  const newQty = Math.max(0, item.quantity + delta);
-  if(newQty === item.quantity) return;
-  item.quantity = newQty;
-  block.querySelector('.qty').textContent = newQty;
-  apiPut('location/products/' + item.product_row_id, { quantity: newQty }).catch(e=>{
-    toast('Could not save quantity — will retry');
-    console.error(e);
-  });
 }
 function removeProductBlock(item, block){
   block.remove();
@@ -2018,21 +2042,15 @@ function removeProductBlock(item, block){
     saveProductOrder();
   });
 }
-function addLocationProductOptimistic(name, stockid, barcode, qty){
+function addLocationProductOptimistic(name, stockid, barcode){
   const existing = currentRowProducts.find(it => (it.item_name || '').toLowerCase().trim() === name.toLowerCase().trim());
   if(existing){
-    const block = document.querySelector('#rowProductList .itemblock[data-prod-id="' + CSS.escape(String(existing.product_row_id)) + '"]');
-    if(block){ changeProductQty(existing, block, qty); }
-    else{
-      existing.quantity += qty;
-      apiPut('location/products/' + existing.product_row_id, { quantity: existing.quantity }).catch(e=>console.error(e));
-    }
-    toast(name + ' already on this row — quantity increased');
+    toast(name + ' is already on this row');
     return;
   }
   const tempItem = {
     product_row_id: 'tmp-' + Date.now() + '-' + Math.random().toString(36).slice(2),
-    item_name: name, quantity: qty, stockid: stockid || null, barcode: barcode || null,
+    item_name: name, stockid: stockid || null, barcode: barcode || null,
     row_id: currentRow.row_id
   };
   currentRowProducts.push(tempItem);
@@ -2044,7 +2062,7 @@ function addLocationProductOptimistic(name, stockid, barcode, qty){
   if(tile) list.insertBefore(block, tile); else { list.appendChild(block); list.appendChild(renderAddProductTile()); }
   saveProductOrder();
 
-  apiPost('location/products/', { row_id: currentRow.row_id, item_name: name, stockid: stockid || null, barcode: barcode || null, quantity: qty })
+  apiPost('location/products/', { row_id: currentRow.row_id, item_name: name, stockid: stockid || null, barcode: barcode || null })
     .then(()=> apiGet('location/products/'))
     .then(data=>{
       const items = (data.items || []).filter(i => i.row_id === currentRow.row_id);
@@ -2098,12 +2116,90 @@ function onLocationProductSearch(){
 }
 function addLocationProductFromSearch(name){
   closeModal('modalAddLocationProduct');
-  addLocationProductOptimistic(name, null, null, 1);
+  addLocationProductOptimistic(name, null, null);
 }
-function addScannedItemToRow(stock, qty){
+function addScannedItemToRow(stock){
   if(!currentRow) return;
-  addLocationProductOptimistic(stock.name, stock.stockid || null, stock.barcode || null, qty);
+  addLocationProductOptimistic(stock.name, stock.stockid || null, stock.barcode || null);
   toast(stock.name + ' added to Row ' + currentRow.row_name);
+}
+
+/* ============ STOCK INFO (search by name or barcode, show location) ============ */
+let stockInfoDebounce = null;
+function openStockInfo(){
+  showView('view-stockinfo');
+  document.getElementById('stockInfoSearchInput').value = '';
+  document.getElementById('stockInfoResults').innerHTML = '';
+  document.getElementById('stockInfoDetail').innerHTML = '';
+  setTimeout(()=>document.getElementById('stockInfoSearchInput').focus(), 80);
+}
+function onStockInfoSearch(){
+  clearTimeout(stockInfoDebounce);
+  const q = document.getElementById('stockInfoSearchInput').value.trim();
+  const results = document.getElementById('stockInfoResults');
+  document.getElementById('stockInfoDetail').innerHTML = '';
+  if(q.length < 2){ results.innerHTML = ''; return; }
+  results.innerHTML = '<div class="empty-hint">Searching…</div>';
+  stockInfoDebounce = setTimeout(async ()=>{
+    try{
+      const data = await apiGet('stock/full-search/?q=' + encodeURIComponent(q));
+      const items = data.items || [];
+      if(items.length === 0){
+        results.innerHTML = '<div class="empty-hint">No matches</div>';
+        return;
+      }
+      results.innerHTML = '';
+      items.forEach(it=>{
+        const div = document.createElement('div');
+        div.className = 'searchresult';
+        div.innerHTML = `<div class="sname"></div><div class="sstock"></div>`;
+        div.querySelector('.sname').textContent = it.name;
+        div.querySelector('.sstock').textContent = it.barcode ? ('#' + it.barcode) : (it.quantity + ' in stock');
+        div.onclick = () => showStockDetail(it);
+        results.appendChild(div);
+      });
+    }catch(e){
+      results.innerHTML = '<div class="empty-hint" style="color:var(--danger)">Search failed</div>';
+      console.error(e);
+    }
+  }, 300);
+}
+async function showStockDetail(it){
+  const detail = document.getElementById('stockInfoDetail');
+  detail.innerHTML = '<div class="loading">Loading location…</div>';
+  try{
+    const params = [];
+    if(it.stockid) params.push('stockid=' + encodeURIComponent(it.stockid));
+    if(it.barcode) params.push('barcode=' + encodeURIComponent(it.barcode));
+    params.push('name=' + encodeURIComponent(it.name));
+    const data = await apiGet('location/lookup/?' + params.join('&'));
+    const locations = data.items || [];
+    const card = document.createElement('div');
+    card.className = 'stockdetailcard';
+    let chipsHtml = '<div class="empty-hint" style="padding:8px 0;">Not filed under any zone yet</div>';
+    if(locations.length > 0){
+      chipsHtml = '<div class="locchips">' + locations.map(l =>
+        `<span class="locchip">📍 ${escapeHtml(l.zone_name)} &rsaquo; ${escapeHtml(l.shelf_name)} &rsaquo; Row ${escapeHtml(l.row_name)}</span>`
+      ).join('') + '</div>';
+    }
+    card.innerHTML = `
+      <div class="sdname"></div>
+      <div class="sdrow"><span class="sdlabel">Barcode</span><span class="sdval"></span></div>
+      <div class="sdrow"><span class="sdlabel">Stock on hand</span><span class="sdval"></span></div>
+      <div class="sdrow" style="border-top:1px solid var(--line);flex-direction:column;align-items:flex-start;">
+        <span class="sdlabel" style="margin-bottom:2px;">Location</span>
+      </div>
+    `;
+    card.querySelector('.sdname').textContent = it.name;
+    card.querySelector('.sdrow:nth-of-type(1) .sdval').textContent = it.barcode || '—';
+    card.querySelector('.sdrow:nth-of-type(2) .sdval').textContent = (it.quantity === undefined || it.quantity === null) ? '—' : it.quantity;
+    card.insertAdjacentHTML('beforeend', chipsHtml);
+    detail.innerHTML = '';
+    detail.appendChild(card);
+  }catch(e){
+    detail.innerHTML = '<div class="loading" style="color:var(--danger)">Could not load location.</div>' + errDetailHtml(e);
+    console.error(e);
+  }
 }
 
 /* ============ RETAIL: MAKING LIST ============ */
@@ -2446,7 +2542,7 @@ function renderScanResultCard(stock, scannedCode){
   };
   card.querySelector('.btn-amber').onclick = () => {
     if(scannerTarget === 'warehouse'){ addScannedItemToWarehouseCategory(stock, qty); }
-    else if(scannerTarget === 'location'){ addScannedItemToRow(stock, qty); }
+    else if(scannerTarget === 'location'){ addScannedItemToRow(stock); }
     else { addScannedItemToMakingList(stock, qty); }
     card.remove();
     resumeCameraScanner();

@@ -18,141 +18,126 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <style>
   :root{
-    /* CSY Vector-style palette: light grey/white desktop app, navy titlebar, blue selection */
-    --bg:#ffffff; --panel:#eef1f5; --panel2:#ffffff; --panel3:#e4e8ee;
-    --accent:#1c50a8; --accent-dim:#123a80; --danger:#c0272d; --green:#16a34a;
-    --text:#14181f; --text-dim:#4b5563; --line:#c7cdd6;
-    --header-bg:#0c1a30; --header-text:#f2f1ec; --header-text-dim:#9db1cc; --header-line:#213a5c;
-    /* menu strip beneath the titlebar */
-    --menubar-bg:#eef0f4; --menubar-text:#1a2233; --menubar-line:#c7cdd6; --menubar-hover:#dbe6f7;
-    /* left icon rail */
-    --sidebar-bg:#f2f3f6; --sidebar-line:#c7cdd6; --sidebar-icon:#1c50a8; --sidebar-hover:#e2eaf8;
-    /* dense data grid */
-    --grid-header-bg:#eef1f5; --grid-line:#c7cdd6; --row-alt:#fdecee; --row-hover:#eaf1fc;
-    --row-selected-bg:#1c56b0; --row-selected-text:#ffffff;
-    /* flat toolbar buttons */
-    --btn-face:#f2f3f5; --btn-face-hover:#e3ecfb; --btn-border:#adb4bf; --btn-text:#1a2233;
+    --bg:#ffffff; --panel:#f4f6f9; --panel2:#eceff3; --panel3:#e4e8ee;
+    --accent:#b8860b; --accent-dim:#8a6c1f; --danger:#dc2626; --green:#16a34a;
+    --text:#1a2233; --text-dim:#667085; --line:#dde1e7;
+    --header-bg:#0e1e33; --header-text:#f2f1ec; --header-text-dim:#93a8c4; --header-line:#28466b;
   }
   *{box-sizing:border-box;}
-  body{margin:0;background:#dfe3e8;color:var(--text);font-family:'Segoe UI','Inter',Tahoma,Arial,sans-serif;min-height:100vh;overflow-x:hidden;}
-  h1,h2,h3,.display{font-family:'Segoe UI','Inter',Tahoma,Arial,sans-serif;font-weight:600;}
-  .mono{font-family:'Consolas','JetBrains Mono',monospace;}
-  ::selection{background:var(--accent);color:#fff;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden;}
+  h1,h2,h3,.display{font-family:'Space Grotesk',sans-serif;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  ::selection{background:var(--accent);color:#0e1e33;}
 
-  /* ---- layout shell: titlebar + menu strip, left icon rail, white content pane ---- */
-  #app.shell{display:flex;align-items:stretch;min-height:100vh;background:var(--bg);}
-  .mainarea{flex:1;min-width:0;display:flex;flex-direction:column;}
-  .viewport{max-width:1280px;width:100%;margin:0 auto;padding:18px 22px 60px;}
-
-  .sidebar{
-    width:88px;flex-shrink:0;background:var(--sidebar-bg);border-right:1px solid var(--sidebar-line);
-    padding:10px 4px 16px;overflow-y:auto;position:sticky;top:0;align-self:flex-start;height:100vh;
-  }
-  .sidenav-item{
-    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;
-    padding:9px 3px;margin:0 4px 3px;border-radius:4px;cursor:pointer;text-align:center;
-    border:1px solid transparent;background:none;width:calc(100% - 8px);font-family:inherit;
-  }
-  .sidenav-item:hover{background:var(--sidebar-hover);border-color:#b9cdea;}
-  .sidenav-item.current{background:#cfe0f7;border-color:#8fb2e0;}
-  .sidenav-item .si-icon{
-    width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:17px;
-    background:#ffffff;border:1px solid var(--sidebar-line);border-radius:4px;
-  }
-  .sidenav-item .si-label{font-size:10.5px;line-height:1.15;color:var(--text);}
-  .sidenav-divider{height:1px;background:var(--sidebar-line);margin:8px 8px;}
-
-  @media(max-width:760px){
-    #app.shell{flex-direction:column;}
-    .sidebar{
-      width:100%;height:auto;position:static;display:flex;flex-direction:row;overflow-x:auto;
-      padding:6px 6px;border-right:none;border-bottom:1px solid var(--sidebar-line);
-    }
-    .sidenav-item{width:64px;flex-shrink:0;}
-    .sidenav-divider{width:1px;height:auto;align-self:stretch;margin:2px 6px;}
-  }
-
+  /* ---- layout shell ---- */
+  #app{max-width:1100px;margin:0 auto;padding:0 20px 60px;}
   header.topbar{
     display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
-    padding:8px 16px;border-bottom:1px solid var(--header-line);margin:0;
+    padding:14px 20px;border-bottom:1px solid var(--header-line);margin:0 0 24px;
     position:sticky;top:0;background:var(--header-bg);z-index:20;
+    border-radius:0 0 10px 10px;
   }
-  .brand{display:flex;align-items:center;gap:10px;}
+  .brand{display:flex;align-items:center;gap:12px;}
   .brand .tag{
-    width:26px;height:26px;display:flex;align-items:center;justify-content:center;
+    width:38px;height:38px;display:flex;align-items:center;justify-content:center;
   }
   .brand .tag img{width:100%;height:100%;object-fit:contain;}
-  .brand h1{font-size:14px;margin:0;letter-spacing:.2px;color:var(--header-text);font-weight:600;}
-  .brand .sub{font-size:10.5px;color:var(--header-text-dim);letter-spacing:.4px;margin-top:0;}
-  nav.topnav{display:flex;gap:2px;background:var(--menubar-bg);border:1px solid var(--menubar-line);border-radius:3px;padding:3px;}
+  .brand h1{font-size:18px;margin:0;letter-spacing:.3px;color:var(--header-text);}
+  .brand .sub{font-size:11px;color:var(--header-text-dim);text-transform:uppercase;letter-spacing:1.5px;margin-top:1px;}
+  nav.topnav{display:flex;gap:10px;}
   .navbtn{
-    background:transparent;border:1px solid transparent;color:var(--menubar-text);
-    padding:6px 12px;border-radius:3px;font-size:12.5px;cursor:pointer;font-family:inherit;
-    transition:.12s;
+    background:transparent;border:1px solid var(--header-line);color:var(--header-text-dim);
+    padding:8px 14px;border-radius:6px;font-size:13px;cursor:pointer;font-family:'Inter',sans-serif;
+    transition:.15s;
   }
-  .navbtn:hover{border-color:#8fb2e0;background:var(--menubar-hover);color:var(--accent);}
+  .navbtn:hover{border-color:var(--accent);color:var(--accent);}
 
-  .crumbrow{
-    display:flex;align-items:center;gap:8px;margin:0 0 16px;color:var(--text-dim);font-size:12.5px;flex-wrap:wrap;row-gap:4px;
-    background:var(--menubar-bg);border:1px solid var(--menubar-line);border-radius:3px;padding:7px 12px;
-  }
-  .crumbrow button{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:12.5px;font-family:inherit;padding:0;}
-  .crumbrow button:hover{color:var(--accent);text-decoration:underline;}
-  .crumbrow .sep{opacity:.5;}
-  .crumbrow .current{color:var(--text);font-weight:600;}
+  .crumbrow{display:flex;align-items:center;gap:8px;margin-bottom:22px;color:var(--text-dim);font-size:13px;flex-wrap:wrap;row-gap:4px;}
+  .crumbrow button{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:13px;font-family:'Inter',sans-serif;padding:0;}
+  .crumbrow button:hover{color:var(--accent);}
+  .crumbrow .sep{opacity:.4;}
+  .crumbrow .current{color:var(--text);}
 
-  .view{display:none;}
+  .view{display:none;animation:fadein .25s ease;}
   .view.active{display:block;}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
 
-  /* ---- login ---- */
-  #view-login{display:flex;min-height:100vh;align-items:center;justify-content:center;background:#dfe3e8;}
-  .login-card{background:#ffffff;border:1px solid var(--line);border-radius:6px;padding:36px 34px;width:320px;max-width:88vw;text-align:center;box-shadow:0 2px 14px rgba(0,0,0,.18);}
-  .login-card .tag{width:44px;height:44px;margin:0 auto 16px;}
-  .login-card h2{margin:0 0 6px;font-size:17px;}
-  .login-card p{color:var(--text-dim);font-size:12.5px;margin:0 0 20px;}
+  /* ---- login ----
+     All three auth screens (login, OTP, IP-blocked) share the .login-card
+     look and need the same page-centering. Previously only #view-login had
+     the flex/center rule, so #view-login-otp and #view-ip-blocked fell back
+     to a plain block div and rendered pinned to the top-left corner. */
+  #view-login,#view-login-otp,#view-ip-blocked{display:flex;min-height:80vh;align-items:center;justify-content:center;}
+  .login-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:40px 36px;width:340px;max-width:88vw;text-align:center;
+    box-shadow:0 24px 48px -24px rgba(20,20,20,.18);
+  }
+  .login-card .tag{width:48px;height:48px;margin:0 auto 18px;}
+  .login-card h2{margin:0 0 6px;font-size:19px;}
+  .login-card p{color:var(--text-dim);font-size:13px;margin:0 0 22px;line-height:1.5;}
   .login-card input{
-    width:100%;padding:9px 11px;border-radius:3px;border:1px solid var(--btn-border);
-    background:#ffffff;color:var(--text);font-size:13px;margin-bottom:10px;font-family:inherit;
+    width:100%;padding:12px 14px;border-radius:6px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);font-size:14px;margin-bottom:12px;font-family:'JetBrains Mono',monospace;
   }
-  .login-card input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent);}
+  .login-card input:focus{outline:none;border-color:var(--accent);}
   .btn-primary{
-    width:100%;padding:9px;border-radius:3px;border:1px solid var(--accent-dim);background:var(--accent);
-    color:#fff;font-weight:600;font-size:13px;cursor:pointer;font-family:inherit;
+    width:100%;padding:12px;border-radius:6px;border:none;background:var(--accent);
+    color:#0e1e33;font-weight:600;font-size:14px;cursor:pointer;font-family:'Inter',sans-serif;
+    transition:background .15s;
   }
-  .btn-primary:hover{background:var(--accent-dim);}
-  .login-err{color:var(--danger);font-size:12px;margin-top:10px;min-height:14px;}
+  .btn-primary:hover{background:#ddb752;}
+  .btn-primary:active{background:var(--accent-dim);}
+  .login-err{color:var(--danger);font-size:12px;margin-top:10px;min-height:14px;font-weight:500;}
+  /* ---- OTP code entry: bigger, spaced-out digits instead of a plain text input ---- */
+  .otp-icon{
+    width:56px;height:56px;margin:0 auto 16px;border-radius:50%;
+    background:color-mix(in srgb, var(--accent) 16%, transparent);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .otp-icon svg{width:26px;height:26px;stroke:var(--accent-dim);}
+  #loginOtpCode{
+    font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:10px;
+    text-align:center;font-weight:700;padding:12px 10px 12px 20px;
+  }
 
-  /* ---- home tiles (module launcher) ---- */
-  .hero{margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--line);}
-  .hero .eyebrow{color:var(--accent);font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;font-family:inherit;font-weight:700;margin-bottom:6px;}
-  .hero h2{font-size:20px;margin:0 0 4px;}
-  .hero p{color:var(--text-dim);margin:0;font-size:13px;}
+  /* ---- home tiles ---- */
+  .hero{margin-bottom:34px;}
+  .hero .eyebrow{color:var(--accent);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-family:'JetBrains Mono',monospace;margin-bottom:8px;}
+  .hero h2{font-size:30px;margin:0 0 6px;}
+  .hero p{color:var(--text-dim);margin:0;font-size:14px;}
 
   .hero-home{
-    background:var(--header-bg);border-radius:4px;padding:20px 22px;margin-bottom:20px;
-    border:1px solid var(--header-line);
+    background:linear-gradient(120deg,#0e1e33 0%,#173763 55%,#1d4b8f 100%);
+    border-radius:14px;padding:32px 30px;margin-bottom:30px;position:relative;overflow:hidden;
   }
-  .hero-home .eyebrow{color:#8fb2e0;}
-  .hero-home h2{color:#fff;font-size:19px;}
+  .hero-home::after{
+    content:'';position:absolute;inset:0;
+    background:radial-gradient(circle at 88% 15%,rgba(184,134,11,.35),transparent 55%);
+    pointer-events:none;
+  }
+  .hero-home .eyebrow{color:#f2c85b;}
+  .hero-home h2{color:#fff;}
   .hero-home p{color:#c7d4e8;}
 
-  .tilegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;}
+  .tilegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;}
   @media(max-width:760px){.tilegrid{grid-template-columns:1fr;}}
   .tile{
-    background:#ffffff;border:1px solid var(--line);border-radius:4px;padding:16px 16px;
-    cursor:pointer;transition:.12s;position:relative;overflow:hidden;
+    background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--tile-color,var(--line));
+    border-radius:10px;padding:26px 22px;
+    cursor:pointer;transition:.18s;position:relative;overflow:hidden;
   }
-  .tile:hover{border-color:var(--accent);background:var(--sidebar-hover);box-shadow:0 1px 4px rgba(0,0,0,.12);}
+  .tile:hover{border-color:var(--tile-color,var(--accent));border-top-color:var(--tile-color,var(--accent));transform:translateY(-3px);box-shadow:0 10px 24px -12px rgba(0,0,0,.25);}
   .tile .tile-icon{
-    width:34px;height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;
-    font-size:17px;background:var(--panel);border:1px solid var(--line);
-    margin-bottom:10px;
+    width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    font-size:20px;background:rgba(184,134,11,.16);background:color-mix(in srgb, var(--tile-color, var(--accent)) 16%, transparent);
+    margin-bottom:14px;
   }
-  .tile .num{font-family:inherit;color:var(--accent-dim);font-size:10.5px;letter-spacing:.5px;font-weight:700;}
-  .tile h3{margin:6px 0 4px;font-size:15px;}
-  .tile p{color:var(--text-dim);font-size:12px;margin:0;line-height:1.45;}
+  .tile .num{font-family:'JetBrains Mono',monospace;color:var(--tile-color,var(--accent-dim));font-size:12px;letter-spacing:1px;font-weight:700;}
+  .tile h3{margin:10px 0 6px;font-size:19px;}
+  .tile p{color:var(--text-dim);font-size:13px;margin:0;line-height:1.5;}
   .tile.disabled{opacity:.45;cursor:not-allowed;}
-  .tile.disabled:hover{border-color:var(--line);background:none;box-shadow:none;}
+  .tile.disabled:hover{border-color:var(--line);transform:none;box-shadow:none;}
 
   /* Restaurant Orders: product cards, styled like a storefront grid rather than a list */
   .restaurant-card-grid{
@@ -339,57 +324,55 @@
   .add-block-tile .plus{font-size:20px;line-height:1;}
 
   @media(max-width:520px){
-    .viewport{padding:0 12px 40px;}
+    #app{padding:0 12px 40px;}
     .itemblocks{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;}
     .actionbar{flex-wrap:wrap;gap:10px;}
-    .hero h2{font-size:19px;}
+    .hero h2{font-size:24px;}
     .catgrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;}
   }
 
-  /* ---- flat Windows-style toolbar buttons ---- */
+  /* ---- quick add suggestions ---- */
   .btn-danger-ghost{
-    background:var(--btn-face);border:1px solid var(--btn-border);color:var(--danger);padding:8px 14px;
-    border-radius:3px;cursor:pointer;font-size:12.5px;font-family:inherit;
+    background:transparent;border:1px solid var(--danger);color:var(--danger);padding:10px 16px;
+    border-radius:6px;cursor:pointer;font-size:13px;font-family:'Inter',sans-serif;
   }
-  .btn-danger-ghost:hover{background:#fbe4e4;border-color:var(--danger);}
+  .btn-danger-ghost:hover{background:var(--danger);color:#fff;}
 
-  .actionbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+  .actionbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
   .btn-ghost{
-    background:var(--btn-face);border:1px solid var(--btn-border);color:var(--btn-text);padding:8px 14px;
-    border-radius:3px;cursor:pointer;font-size:12.5px;font-family:inherit;
+    background:var(--panel);border:1px solid var(--line);color:var(--text);padding:10px 16px;
+    border-radius:6px;cursor:pointer;font-size:13px;font-family:'Inter',sans-serif;
   }
-  .btn-ghost:hover{border-color:var(--accent);background:var(--btn-face-hover);color:var(--accent);}
-  .btn-ghost:active{background:#d5e2f6;}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
   .btn-amber{
-    background:var(--btn-face);border:1px solid var(--accent);color:var(--accent-dim);padding:8px 16px;font-weight:600;
-    border-radius:3px;cursor:pointer;font-size:12.5px;font-family:inherit;
+    background:var(--accent);border:none;color:#0e1e33;padding:10px 16px;font-weight:600;
+    border-radius:6px;cursor:pointer;font-size:13px;font-family:'Inter',sans-serif;
   }
-  .btn-amber:hover{background:var(--accent);color:#fff;}
-  .btn-amber:active{background:var(--accent-dim);}
+  .btn-amber:hover{background:#ddb752;}
 
-  /* ---- modal: a plain Windows-style dialog box ---- */
+  /* ---- modal ---- */
   .modal-backdrop{
-    position:fixed;inset:0;background:rgba(10,12,15,.45);display:none;align-items:flex-start;justify-content:center;
+    position:fixed;inset:0;background:rgba(10,12,15,.7);display:none;align-items:flex-start;justify-content:center;
     padding-top:8vh;z-index:100;
   }
   .modal-backdrop.active{display:flex;}
-  .modal{background:#ffffff;border:1px solid #8a94a3;border-radius:4px;padding:22px 24px;width:420px;max-width:92vw;box-shadow:0 4px 20px rgba(0,0,0,.3);}
-  @media(max-width:480px){ .modal{padding:16px;} }
-  .modal h3{margin:0 0 4px;font-size:15px;padding-bottom:10px;border-bottom:1px solid var(--line);}
-  .modal .modal-sub{color:var(--text-dim);font-size:12px;margin:10px 0 16px;}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:26px;width:420px;max-width:92vw;}
+  @media(max-width:480px){ .modal{padding:18px;} }
+  .modal h3{margin:0 0 4px;font-size:17px;}
+  .modal .modal-sub{color:var(--text-dim);font-size:12px;margin:0 0 18px;}
   .modal input[type=text],.modal input[type=password],.modal input[type=datetime-local],.modal input[type=email],.modal input[type=date]{
-    width:100%;padding:9px 11px;border-radius:3px;border:1px solid var(--btn-border);
-    background:#ffffff;color:var(--text);font-size:15px;margin-bottom:9px;font-family:inherit;
+    width:100%;padding:11px 13px;border-radius:6px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);font-size:16px;margin-bottom:10px;font-family:'Inter',sans-serif;
   }
-  .modal input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent);}
-  .searchresults{max-height:280px;overflow-y:auto;margin-top:4px;border:1px solid var(--grid-line);}
+  .modal input:focus{outline:none;border-color:var(--accent);}
+  .searchresults{max-height:280px;overflow-y:auto;margin-top:4px;}
   .searchresult{
-    display:flex;justify-content:space-between;align-items:center;padding:8px 10px;
-    cursor:pointer;font-size:12.5px;border-bottom:1px solid var(--grid-line);
+    display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:6px;
+    cursor:pointer;font-size:13px;
   }
-  .searchresult:hover{background:var(--row-hover);}
+  .searchresult:hover{background:var(--panel2);}
   .searchresult .sname{flex:1;padding-right:10px;}
-  .searchresult .sstock{font-family:'Consolas',monospace;color:var(--text-dim);font-size:12px;white-space:nowrap;}
+  .searchresult .sstock{font-family:'JetBrains Mono',monospace;color:var(--text-dim);font-size:12px;white-space:nowrap;}
 
   /* ---- barcode scanner (hardware scanner — no camera) ---- */
   .scanmanual{display:flex;gap:8px;margin:4px 0 6px;}
@@ -469,11 +452,7 @@
     background:var(--accent);color:#0e1e33;font-size:10px;padding:2px 8px;border-radius:20px;
     font-family:'JetBrains Mono',monospace;font-weight:700;
   }
-  /* dense data grid, styled after the Vector receipt-notes list: white rows,
-     pale-pink alternate stripe, solid blue for the row the person clicked on */
-  table.finaltable,.viewport>div>table,.viewport table:not(.pickprinttable){
-    width:100%;border-collapse:collapse;background:#ffffff;border:1px solid var(--grid-line);font-size:12.5px;
-  }
+  table.finaltable{width:100%;border-collapse:collapse;}
   @media(max-width:760px){
     /* overflow-x works directly on a <table> without changing its display —
        forcing display:block here would break thead/tbody column alignment,
@@ -484,24 +463,19 @@
        plain rule can't out-rank, hence !important here specifically */
     input, select, textarea { font-size:16px !important; }
   }
-  table.finaltable th,.viewport table th{
-    text-align:left;font-size:12px;color:var(--text);background:var(--grid-header-bg);
-    padding:7px 10px;font-weight:700;border-bottom:1px solid var(--grid-line);border-right:1px solid var(--grid-line);
+  table.finaltable th{
+    text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-dim);
+    padding:6px 10px;font-weight:600;
   }
-  table.finaltable td,.viewport table td{padding:7px 10px;border-top:1px solid var(--grid-line);border-right:1px solid var(--grid-line);font-size:12.5px;}
-  table.finaltable td.qtycell,table.finaltable th.qtycell{text-align:right;font-family:'Consolas',monospace;font-weight:700;}
-  table.finaltable tbody tr:nth-child(even),.viewport table tbody tr:nth-child(even){background:var(--row-alt);}
-  table.finaltable tbody tr:hover,.viewport table tbody tr:hover{background:var(--row-hover);cursor:default;}
-  table.finaltable tbody tr.row-selected,.viewport table tbody tr.row-selected{background:var(--row-selected-bg) !important;color:var(--row-selected-text);}
-  table.finaltable tbody tr.row-selected td{color:var(--row-selected-text);}
+  table.finaltable td{padding:10px;border-top:1px solid var(--line);font-size:13px;}
+  table.finaltable td.qtycell,table.finaltable th.qtycell{text-align:right;font-family:'JetBrains Mono',monospace;font-weight:700;}
 
-  .loading{color:var(--text-dim);font-size:13px;padding:20px 0;font-family:'Consolas',monospace;}
+  .loading{color:var(--text-dim);font-size:13px;padding:20px 0;font-family:'JetBrains Mono',monospace;}
   .toast{
-    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--header-bg);
-    border:1px solid var(--header-line);color:#fff;padding:10px 18px;border-radius:3px;font-size:13px;
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--panel3);
+    border:1px solid var(--accent);color:var(--text);padding:10px 18px;border-radius:6px;font-size:13px;
     z-index:200;display:none;
   }
-  input[type=checkbox]{accent-color:var(--accent);width:14px;height:14px;}
 
   /* ---- Vector import status modal: shows the till working through a
      queued Retail CSV so the person who clicked the button isn't left
@@ -609,6 +583,115 @@
   .wa-status-row:last-child{border-bottom:none;}
   .wa-status-ok{color:var(--green);font-size:12px;font-family:'JetBrains Mono',monospace;}
   .wa-status-fail{color:var(--danger);font-size:12px;font-family:'JetBrains Mono',monospace;}
+
+  /* ============================================================================
+     CSY VECTOR 7 SKIN
+     Restyles the app to match the CSY Retail Systems Vector 7 back-office
+     look staff already use every day: light grey window chrome, a blue
+     selection/accent colour, square-cornered data grids with ruled borders,
+     and classic bevelled Windows buttons instead of rounded pills/shadows.
+     Placed last so it wins the cascade on top of the rules above; the
+     component rules above still supply layout/behaviour, this layer only
+     restyles colour, radius, border and type.
+     ============================================================================ */
+  :root{
+    --bg:#ffffff; --panel:#eef1f5; --panel2:#ffffff; --panel3:#e2e7ee;
+    --accent:#1c5fa8; --accent-dim:#123f75; --danger:#b3261e; --green:#0f7a3d;
+    --text:#1a1a1a; --text-dim:#5a5f68; --line:#c6cdd6;
+    --header-bg:#eef1f5; --header-text:#16223a; --header-text-dim:#54606f; --header-line:#b7c0cc;
+  }
+  *{ font-family:'Segoe UI','Tahoma','Helvetica Neue',Arial,sans-serif !important; border-radius:2px !important; box-shadow:none !important; }
+  h1,h2,h3,.display,.mono{ font-family:'Segoe UI','Tahoma','Helvetica Neue',Arial,sans-serif !important; }
+  /* restore the handful of genuinely circular elements the flatten rule above caught */
+  .otp-icon,.vimport-icon,.vimport-icon .spin,.vimport-step::before{ border-radius:50% !important; }
+  ::selection{ background:var(--accent); color:#fff; }
+
+  body{ background:#dae0e8; font-size:13px; }
+  #app{ max-width:1280px; background:#fff; border-left:1px solid var(--line); border-right:1px solid var(--line); min-height:100vh; }
+
+  /* ---- title/tool bar: light grey, ruled bottom edge, no sticky rounding ---- */
+  header.topbar{
+    background:var(--header-bg); border-bottom:1px solid var(--header-line); margin:0 0 18px;
+    padding:10px 18px; border-radius:0 !important;
+  }
+  .brand .tag{ background:#fff; border:1px solid var(--line); }
+  .brand h1{ color:#16223a; font-size:15px; font-weight:700; letter-spacing:0; }
+  .brand .sub{ color:#5a6472; letter-spacing:.3px; font-size:10.5px; }
+  nav.topnav{ gap:6px; }
+  .navbtn{
+    background:#f6f7f9 !important; border:1px solid #adb6c2 !important; color:#1a1a1a !important;
+    padding:6px 12px; font-size:12px; font-weight:400;
+  }
+  .navbtn:hover{ background:#e4edfb !important; border-color:#3a7bd5 !important; color:#12508f !important; }
+
+  .crumbrow{ background:#f4f6f9; border:1px solid var(--line); padding:6px 12px; font-size:12px; }
+  .crumbrow button{ color:#12508f; } .crumbrow button:hover{ color:#0d3a68; text-decoration:underline; }
+  .crumbrow .current{ font-weight:600; }
+
+  /* ---- dialogs (login/OTP/modals): plain bordered panel, no drop shadow ---- */
+  .login-card,.modal{ background:#f2f4f7; border:1px solid #9fabbb; }
+  .login-card input,.modal input[type=text],.modal input[type=password],.modal input[type=datetime-local],.modal input[type=email],.modal input[type=date]{
+    background:#fff !important; border:1px solid #8d97a4 !important; color:#1a1a1a;
+  }
+  .login-card input:focus,.modal input:focus{ border-color:var(--accent) !important; outline:1px solid var(--accent); }
+  .btn-primary{ background:#e8edf3 !important; border:1px solid #7a8899 !important; color:#16223a !important; font-weight:600; }
+  .btn-primary:hover{ background:#dbe6f5 !important; border-color:var(--accent) !important; }
+  .btn-primary:active{ background:#c8d6e8 !important; }
+
+  /* ---- hero banners: flat toolbar strip, no navy/gold gradient ---- */
+  .hero-home{ background:#eef1f5 !important; border:1px solid var(--line); padding:18px 20px; }
+  .hero-home::after{ display:none !important; }
+  .hero-home .eyebrow{ color:#12508f; } .hero-home h2{ color:#16223a; } .hero-home p{ color:#5a6472; }
+  .hero .eyebrow{ color:#12508f; font-family:inherit !important; }
+
+  /* ---- home/module tiles -> monochrome CSY icon buttons ---- */
+  .tile{
+    background:#f6f7f9 !important; border:1px solid #b7c0cc !important; border-top:1px solid #b7c0cc !important;
+    padding:16px 14px; text-align:left;
+  }
+  .tile:hover{ background:#e4edfb !important; border-color:#3a7bd5 !important; border-top-color:#3a7bd5 !important; transform:none !important; }
+  .tile .tile-icon{ background:#e2e7ee !important; border:1px solid var(--line); border-radius:3px !important; }
+  .tile .num{ color:#7a8492 !important; font-family:inherit !important; }
+  .tile h3{ color:#16223a; font-size:15px; }
+  .tile .stub{ color:#7a8492; border-color:var(--line); }
+
+  /* ---- generic buttons: bevelled grey Windows buttons, blue on hover ---- */
+  .btn-ghost,.btn-amber,.btn-danger-ghost,.cardicon,.add-tile,.add-block-tile{
+    background:#f0f2f5 !important; border:1px solid #98a3b1 !important; color:#1a1a1a !important; font-weight:400;
+  }
+  .btn-ghost:hover,.cardicon:hover{ background:#e4edfb !important; border-color:#3a7bd5 !important; color:#12508f !important; }
+  .btn-amber{ font-weight:600; }
+  .btn-amber:hover{ background:#e4edfb !important; border-color:#3a7bd5 !important; color:#12508f !important; }
+  .btn-danger-ghost{ border-color:var(--danger) !important; color:var(--danger) !important; }
+  .btn-danger-ghost:hover{ background:var(--danger) !important; color:#fff !important; }
+  .add-tile:hover,.add-block-tile:hover{ border-style:solid !important; border-color:#3a7bd5 !important; color:#12508f !important; }
+
+  /* ---- data grids: ruled borders, shaded header row, blue row selection ---- */
+  table.finaltable{ border:1px solid var(--line); }
+  table.finaltable th{
+    background:#e6eaf0 !important; border:1px solid var(--line); color:#16223a !important;
+    text-transform:none !important; font-weight:700; font-size:12px; letter-spacing:0 !important;
+  }
+  table.finaltable td{ border:1px solid var(--line) !important; font-size:12.5px; }
+  table.finaltable tbody tr:nth-child(even){ background:#f4f6f9; }
+  table.finaltable tbody tr:hover{ background:#dbe9fb; }
+
+  .bincard,.itemblock,.restaurant-card,.scanresult-card,.pickrow{ background:#f6f7f9 !important; border:1px solid #b7c0cc !important; }
+  .bincard:hover,.itemblock:hover,.restaurant-card:hover{ border-color:#3a7bd5 !important; }
+  .bincard::before{ background:#c6cdd6 !important; }
+
+  input,select,textarea,.historysearch,.unpicked-select,.wa-input,.wa-textarea,.priceinput,.margininput,.restaurant-note-input{
+    background:#fff !important; border:1px solid #8d97a4 !important; color:#1a1a1a !important;
+  }
+  input:focus,select:focus,textarea:focus{ outline:1px solid var(--accent) !important; border-color:var(--accent) !important; }
+
+  .catblock h3 .tagchip,.reasonbadge,.vattag{ background:#e2e7ee !important; color:#16223a !important; border:1px solid var(--line); font-family:inherit !important; }
+  .reasonbadge.out{ background:#f7dede !important; color:var(--danger) !important; border-color:#e3b3af; }
+  .reasonbadge.low{ background:#fdf0d6 !important; color:#8a6414 !important; border-color:#e6cd9a; }
+
+  .toast{ background:#f2f4f7; border:1px solid #7a8899; color:#16223a; }
+
+  .searchresult:hover{ background:#dbe9fb !important; }
 </style>
 </head>
 <body>
@@ -637,55 +720,57 @@
   <div class="login-card">
     <img src="../assets/hallan-logo.png" alt="Hallan Cash & Carry" style="width:180px;max-width:70%;margin:0 auto 18px;display:block;">
     <h2>Hallan Picking Sheets</h2>
-    <p>Enter the access code to continue</p>
-    <input type="password" id="loginPass" placeholder="Access code" autocomplete="off">
-    <button class="btn-primary" onclick="doLogin()">Enter</button>
+    <p>Enter your username and passcode to continue</p>
+    <input type="text" id="loginName" placeholder="Your username" autocomplete="off">
+    <input type="password" id="loginPass" placeholder="Your passcode" autocomplete="off" style="margin-top:8px;">
+    <button class="btn-primary" id="loginBtn" onclick="doLogin()">Enter</button>
     <div class="login-err" id="loginErr"></div>
   </div>
 </div>
 
-<div id="app" class="shell" style="display:none;">
-  <aside class="sidebar">
-    <button class="sidenav-item current" data-action="goHome" onclick="goHome()">
-      <span class="si-icon">🏠</span><span class="si-label">Home</span>
-    </button>
-    <div class="sidenav-divider"></div>
-    <button class="sidenav-item" data-action="openListType_WAREHOUSE" onclick="openListType('WAREHOUSE')">
-      <span class="si-icon">📦</span><span class="si-label">Warehouse</span>
-    </button>
-    <button class="sidenav-item" data-action="openListType_RETAIL" onclick="openListType('RETAIL')">
-      <span class="si-icon">🛒</span><span class="si-label">Retail</span>
-    </button>
-    <button class="sidenav-item" data-action="openWholesalePricing" onclick="openWholesalePricing()">
-      <span class="si-icon">💷</span><span class="si-label">Wholesale</span>
-    </button>
-    <button class="sidenav-item" data-action="openLocation" onclick="openLocation()">
-      <span class="si-icon">🗺️</span><span class="si-label">Location</span>
-    </button>
-    <button class="sidenav-item" data-action="openStockInfo" onclick="openStockInfo()">
-      <span class="si-icon">🔍</span><span class="si-label">Stock Info</span>
-    </button>
-    <button class="sidenav-item" data-action="openReplenishment" onclick="openReplenishment()">
-      <span class="si-icon">🔁</span><span class="si-label">Restock</span>
-    </button>
-    <button class="sidenav-item" data-action="openSupplierOrders" onclick="openSupplierOrders()">
-      <span class="si-icon">🚚</span><span class="si-label">Orders</span>
-    </button>
-    <button class="sidenav-item" data-action="openInvoices" onclick="openInvoices()">
-      <span class="si-icon">🧾</span><span class="si-label">Invoices</span>
-    </button>
-    <button class="sidenav-item" data-action="openRestaurantOrders" onclick="openRestaurantOrders()">
-      <span class="si-icon">🍽️</span><span class="si-label">Restaurant</span>
-    </button>
-    <button class="sidenav-item" data-action="openWhatsappBroadcast" onclick="openWhatsappBroadcast()">
-      <span class="si-icon">💬</span><span class="si-label">WhatsApp</span>
-    </button>
-    <div class="sidenav-divider"></div>
-    <button class="sidenav-item" data-action="showFinal" onclick="showFinal()">
-      <span class="si-icon">📋</span><span class="si-label">Final List</span>
-    </button>
-  </aside>
-  <div class="mainarea">
+<!-- LOGIN: 2FA CODE -->
+<div id="view-login-otp" class="view">
+  <div class="login-card">
+    <img src="../assets/hallan-logo.png" alt="Hallan Cash & Carry" style="width:120px;max-width:60%;margin:0 auto 14px;display:block;">
+    <div class="otp-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z" opacity="0"/><path d="M3 6.5 12 13l9-6.5"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
+    </div>
+    <h2>Check your email</h2>
+    <p>We've emailed a 6-digit code to the address on file for this account. Enter it below — it expires in 10 minutes.</p>
+    <input type="text" id="loginOtpCode" placeholder="······" autocomplete="one-time-code" inputmode="numeric" maxlength="6" onkeydown="if(event.key==='Enter') doLoginVerify()">
+    <button class="btn-primary" id="loginOtpBtn" onclick="doLoginVerify()">Verify</button>
+    <div class="login-err" id="loginOtpErr"></div>
+    <a href="#" onclick="event.preventDefault(); cancelLoginOtp();" style="display:block;text-align:center;margin-top:14px;font-size:13px;color:var(--text-dim);">Back to sign in</a>
+  </div>
+</div>
+
+<!-- IP BLOCKED (staff — dead end, admin can't be added from inside this screen for them) -->
+<div id="view-ip-blocked" class="view">
+  <div class="login-card">
+    <h2>Network not allowed</h2>
+    <p>This portal can only be used from networks an admin has approved. Ask an admin to add your current network, then try again.</p>
+    <div class="mono" id="ipBlockedYourIp" style="margin:10px 0;color:var(--text-dim);font-size:13px;"></div>
+    <button class="btn-ghost" onclick="portalSignOut()" style="width:100%;">Sign out</button>
+  </div>
+</div>
+
+<!-- IP SETUP (admin only — lets an admin approve their own new network on the spot) -->
+<div id="view-ip-setup" class="view">
+  <div class="login-card" style="max-width:420px;">
+    <h2>New network detected</h2>
+    <p>This network isn't on the allowed list yet. As an admin, you can add it now.</p>
+    <div class="empty-hint" style="margin:14px 0;">
+      Your current network's address is<br>
+      <span class="mono" id="ipSetupYourIp" style="font-size:18px;font-weight:700;color:var(--text);"></span>
+    </div>
+    <input type="text" id="ipSetupLabel" placeholder="Label (e.g. Shop office, Home)" autocomplete="off">
+    <button class="btn-primary" onclick="portalAddMyIp()" style="width:100%;margin-top:10px;">Add this network</button>
+    <button class="btn-ghost" onclick="portalSignOut()" style="width:100%;margin-top:8px;">Sign out instead</button>
+    <div class="login-err" id="ipSetupErr"></div>
+  </div>
+</div>
+
+<div id="app" style="display:none;">
   <header class="topbar">
     <div class="brand">
       <div class="tag"><img src="../assets/hallan-logo.png" alt="Hallan"></div>
@@ -698,9 +783,10 @@
       <a class="navbtn" href="../" style="text-decoration:none;display:inline-flex;align-items:center;">← Hallan Portal</a>
       <button class="navbtn" onclick="goHome()">Home</button>
       <button class="navbtn" onclick="showFinal()">Final List</button>
+      <span class="mono" id="portalWhoAmI" style="font-size:12px;color:var(--text-dim);margin-left:8px;"></span>
+      <button class="navbtn" onclick="portalSignOut()">Sign out</button>
     </nav>
   </header>
-  <div class="viewport">
 
   <!-- HOME -->
   <div id="view-home" class="view">
@@ -710,65 +796,77 @@
       <p>Choose a list type to start building a picking sheet against live stock.</p>
     </div>
     <div class="tilegrid">
-      <div class="tile" style="--tile-color:#2563eb;" onclick="openListType('WAREHOUSE')">
+      <div class="tile" data-module="picking" style="--tile-color:#2563eb;" onclick="openListType('WAREHOUSE')">
         <div class="tile-icon">📦</div>
         <div class="num">01 &middot; BULK</div>
         <h3>Warehouse List</h3>
         <p>Bulk categories like 20kg, 10kg, 5kg rice. Organised by bin.</p>
       </div>
-      <div class="tile" style="--tile-color:#059669;" onclick="openListType('RETAIL')">
+      <div class="tile" data-module="picking" style="--tile-color:#059669;" onclick="openListType('RETAIL')">
         <div class="tile-icon">🛒</div>
         <div class="num">02 &middot; SHOP</div>
         <h3>Retail List</h3>
         <p>Scan stock to build a shop-floor list, then pick it off the shelf.</p>
       </div>
-      <div class="tile" style="--tile-color:#b8860b;" onclick="openWholesalePricing()">
+      <div class="tile" data-module="wholesale" style="--tile-color:#b8860b;" onclick="openWholesalePricing()">
         <div class="tile-icon">💷</div>
         <div class="num">03 &middot; PRICE</div>
         <h3>Wholesale Pricing List</h3>
         <p>Trade 3 pricing and supplier cost for Wholesale department stock.</p>
       </div>
-      <div class="tile" style="--tile-color:#7c3aed;" onclick="openLocation()">
+      <div class="tile" data-module="location" style="--tile-color:#7c3aed;" onclick="openLocation()">
         <div class="tile-icon">🗺️</div>
         <div class="num">04 &middot; MAP</div>
         <h3>Location List</h3>
         <p>Zones, shelves and rows — know exactly where every product sits.</p>
       </div>
-      <div class="tile" style="--tile-color:#0891b2;" onclick="openStockInfo()">
+      <div class="tile" data-module="stockinfo" style="--tile-color:#0891b2;" onclick="openStockInfo()">
         <div class="tile-icon">🔍</div>
         <div class="num">05 &middot; FIND</div>
         <h3>Stock Info</h3>
         <p>Search any product by barcode or name — see its location and live stock.</p>
       </div>
-      <div class="tile" style="--tile-color:#dc2626;" onclick="openReplenishment()">
+      <div class="tile" data-module="replenishment" style="--tile-color:#dc2626;" onclick="openReplenishment()">
         <div class="tile-icon">🔁</div>
         <div class="num">06 &middot; RESTOCK</div>
         <h3>Shelf Replenishment</h3>
         <p>Start a shelf, then print what's sold since you started — resets each time you print.</p>
       </div>
-      <div class="tile" style="--tile-color:#0f766e;" onclick="openSupplierOrders()">
+      <div class="tile" data-module="supplier" style="--tile-color:#0f766e;" onclick="openSupplierOrders()">
         <div class="tile-icon">🚚</div>
         <div class="num">07 &middot; ORDER</div>
         <h3>Supplier Orders</h3>
         <p>Search a supplier — see sales history and a reorder suggestion per item.</p>
       </div>
-      <div class="tile" style="--tile-color:#4338ca;" onclick="openInvoices()">
+      <div class="tile" data-module="invoices" style="--tile-color:#4338ca;" onclick="openInvoices()">
         <div class="tile-icon">🧾</div>
         <div class="num">08 &middot; RECEIVE</div>
         <h3>Invoices</h3>
         <p>Goods received notes — pending vs posted, by supplier.</p>
       </div>
-      <div class="tile" style="--tile-color:#c2410c;" onclick="openRestaurantOrders()">
+      <div class="tile" data-module="restaurant" style="--tile-color:#c2410c;" onclick="openRestaurantOrders()">
         <div class="tile-icon">🍽️</div>
         <div class="num">09 &middot; ORDER</div>
         <h3>Restaurant Orders</h3>
         <p>Passcode-only ordering for wholesale restaurant customers.</p>
       </div>
-      <div class="tile" style="--tile-color:#25d366;" onclick="openWhatsappBroadcast()">
+      <div class="tile" data-module="whatsapp" style="--tile-color:#25d366;" onclick="openWhatsappBroadcast()">
         <div class="tile-icon">💬</div>
         <div class="num">10 &middot; NOTIFY</div>
         <h3>WhatsApp Broadcast</h3>
         <p>Write a message with an attachment and send it to your saved contact list.</p>
+      </div>
+      <div class="tile" data-admin-only="1" style="--tile-color:#475569;display:none;" onclick="openManageUsers()">
+        <div class="tile-icon">👤</div>
+        <div class="num">ADMIN</div>
+        <h3>Manage Users</h3>
+        <p>Add staff, set their passcode, and choose which sections they can see.</p>
+      </div>
+      <div class="tile" data-admin-only="1" style="--tile-color:#475569;display:none;" onclick="openManageIps()">
+        <div class="tile-icon">🌐</div>
+        <div class="num">ADMIN</div>
+        <h3>Add IP Address</h3>
+        <p>Approve a network so the portal can be used from it.</p>
       </div>
     </div>
   </div>
@@ -815,6 +913,76 @@
         <div id="waContactList" style="margin-top:12px;"></div>
       </div>
     </div>
+  </div>
+
+  <!-- ADMIN: MANAGE USERS -->
+  <div id="view-manage-users" class="view">
+    <div class="crumbrow">
+      <button onclick="goHome()">Home</button><span class="sep">/</span><span class="current">Manage Users</span>
+    </div>
+    <div class="hero">
+      <div class="eyebrow">Admin</div>
+      <h2>Manage Users</h2>
+      <p>Give each person their own passcode, and tick which sections they're allowed to see.</p>
+    </div>
+    <div class="actionbar no-print">
+      <button class="btn-amber" onclick="openPortalUserForm(null)">+ Add User</button>
+    </div>
+    <div id="portalUsersList" class="empty-hint">Loading…</div>
+  </div>
+
+  <!-- ADMIN: ADD/MANAGE USER MODAL -->
+  <div class="modal-backdrop" id="modalPortalUser">
+    <div class="modal" style="width:420px;">
+      <h3 id="portalUserModalTitle">Add User</h3>
+      <input type="hidden" id="portalUserId">
+      <label style="display:block;font-size:12px;color:var(--text-dim);margin:10px 0 4px;">Name</label>
+      <input type="text" id="portalUserName" placeholder="e.g. Priya" autocomplete="off">
+      <label style="display:block;font-size:12px;color:var(--text-dim);margin:10px 0 4px;">Email <span style="font-weight:400;">(2FA sign-in codes are sent here)</span></label>
+      <input type="email" id="portalUserEmail" placeholder="e.g. priya@hallan.co.uk" autocomplete="off">
+      <label style="display:block;font-size:12px;color:var(--text-dim);margin:10px 0 4px;">Passcode</label>
+      <input type="text" id="portalUserPasscode" placeholder="Leave blank to keep current passcode" autocomplete="off">
+      <label style="display:block;font-size:12px;color:var(--text-dim);margin:10px 0 4px;">Role</label>
+      <select id="portalUserRole" style="width:100%;">
+        <option value="staff">Staff — only the sections ticked below</option>
+        <option value="admin">Admin — sees everything, can manage users &amp; IPs</option>
+      </select>
+      <div id="portalUserModulesWrap" style="margin-top:14px;">
+        <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:6px;">Sections this person can see</label>
+        <div id="portalUserModulesList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+      <div class="errdetail" id="portalUserErr" style="display:none;"></div>
+      <div class="modal-close-row">
+        <button class="btn-ghost" onclick="closeModal('modalPortalUser')">Cancel</button>
+        <button class="btn-amber" onclick="savePortalUser()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN: ADD IP ADDRESS -->
+  <div id="view-manage-ips" class="view">
+    <div class="crumbrow">
+      <button onclick="goHome()">Home</button><span class="sep">/</span><span class="current">Add IP Address</span>
+    </div>
+    <div class="hero">
+      <div class="eyebrow">Admin</div>
+      <h2>Add IP Address</h2>
+      <p>Only networks on this list can use the portal — this is checked on the server, not just in the browser.</p>
+    </div>
+    <div class="empty-hint" style="margin-bottom:16px;">
+      This device's current network address is
+      <span class="mono" id="manageIpsYourIp" style="font-weight:700;color:var(--text);">detecting…</span>
+      <button class="btn-ghost" style="margin-left:10px;" onclick="addDetectedIp()">Add this network</button>
+    </div>
+    <div class="actionbar no-print">
+      <input type="text" id="manualIpAddress" class="historysearch" placeholder="Or enter an IP address manually…" style="max-width:220px;">
+      <input type="text" id="manualIpLabel" class="historysearch" placeholder="Label (e.g. Shop office)" style="max-width:220px;">
+      <button class="btn-amber" onclick="addManualIp()">Add</button>
+    </div>
+    <div class="empty-hint" style="border-left:3px solid var(--danger);margin-bottom:10px;">
+      Most home broadband IPs stay fairly stable, but mobile data / mobile broadband (Three, EE, etc.) shares and changes IPs constantly — adding one of those won't reliably keep working. A VPN with a fixed exit IP is the reliable option for remote/mobile access.
+    </div>
+    <div id="allowedIpsList" class="empty-hint">Loading…</div>
   </div>
 
   <!-- WHOLESALE PRICING LIST -->
@@ -1845,9 +2013,7 @@
     <datalist id="newItemsDeptDatalist"></datalist>
     <datalist id="newItemsSuppDatalist"></datalist>
   </div>
-  </div><!-- /viewport -->
-  </div><!-- /mainarea -->
-</div><!-- /app shell -->
+</div>
 
 <!-- SUPPLIER ORDERS: CHANGE PASSWORD -->
 <div class="modal-backdrop" id="modalSupplierPassword">
@@ -2410,9 +2576,23 @@
 <script>
 /* ============ CONFIG ============ */
 const API_BASE = "https://hallan-picking-backend.onrender.com/api/";
-const SITE_PASSWORD = "hallan2026"; // change this, then tell your team the new code
 // Wholesale Pricing password now lives server-side (APP_SETTINGS table) so it can be
 // changed from the portal and stays in sync across every device — see openWholesalePricing().
+
+/* ============ PORTAL SESSION (name, role, section access) ============ */
+let portalSession = null; // { token, name, role, modules } once logged in — see doLogin()
+function loadPortalSession(){
+  try{ return JSON.parse(localStorage.getItem('hallan_portal_session') || 'null'); }catch(e){ return null; }
+}
+function savePortalSession(s){
+  portalSession = s;
+  localStorage.setItem('hallan_portal_session', JSON.stringify(s));
+}
+function portalCan(moduleKey){
+  if(!portalSession) return false;
+  if(portalSession.role === 'admin') return true;
+  return (portalSession.modules || []).includes(moduleKey);
+}
 
 /* ============ STATE ============ */
 let categories = [];
@@ -2503,22 +2683,308 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('beforeunload', () => { if(activeTimer.phase) flushActiveTimer(true); });
 
 /* ============ AUTH ============ */
-function doLogin(){
-  const val = document.getElementById('loginPass').value;
-  if(val === SITE_PASSWORD){
-    localStorage.setItem('hallan_auth','1');
-    showApp();
-  } else {
-    document.getElementById('loginErr').textContent = 'Incorrect code, try again.';
+// Login is now two steps against server.js:
+//   1. POST /api/portal/login        { name, passcode } -> { requiresOtp: true, userId }
+//      (also emails a 6-digit code to that user's address on file)
+//   2. POST /api/portal/login/verify { userId, code }    -> { token, name, role, modules, ipAllowed, yourIp }
+// Nothing about who's allowed in, or which sections they can see, is
+// decided in this file — this just relays what the server says.
+let pendingLoginUserId = null; // set after step 1, needed for step 2
+
+async function doLogin(){
+  const name = document.getElementById('loginName').value.trim();
+  const pass = document.getElementById('loginPass').value.trim();
+  const btn = document.getElementById('loginBtn');
+  const errEl = document.getElementById('loginErr');
+  errEl.textContent = '';
+  if(!name || !pass){ errEl.textContent = 'Enter your username and passcode.'; return; }
+  btn.disabled = true; btn.textContent = 'Checking…';
+  try{
+    const res = await fetch(API_BASE + 'portal/login', {
+      method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ name: name, passcode: pass })
+    });
+    const data = await res.json().catch(()=>({}));
+    if(!res.ok){
+      errEl.textContent = data.error || 'Incorrect username or passcode, try again.';
+      return;
+    }
+    // Step 1 never returns a token any more — it only means "code sent".
+    pendingLoginUserId = data.userId;
+    document.getElementById('loginPass').value = '';
+    document.getElementById('loginOtpCode').value = '';
+    document.getElementById('loginOtpErr').textContent = '';
+    switchAuthView('view-login-otp');
+    document.getElementById('loginOtpCode').focus();
+  } catch(e){
+    errEl.textContent = 'Could not reach the server — check your connection and try again.';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Enter';
   }
 }
+async function doLoginVerify(){
+  const code = document.getElementById('loginOtpCode').value.trim();
+  const btn = document.getElementById('loginOtpBtn');
+  const errEl = document.getElementById('loginOtpErr');
+  errEl.textContent = '';
+  if(!pendingLoginUserId){ switchAuthView('view-login'); return; }
+  if(!code){ errEl.textContent = 'Enter the code from your email.'; return; }
+  btn.disabled = true; btn.textContent = 'Verifying…';
+  try{
+    const res = await fetch(API_BASE + 'portal/login/verify', {
+      method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ userId: pendingLoginUserId, code: code })
+    });
+    const data = await res.json().catch(()=>({}));
+    if(!res.ok){
+      errEl.textContent = data.error || 'Incorrect code, try again.';
+      return;
+    }
+    savePortalSession({ token: data.token, name: data.name, role: data.role, modules: data.modules || [] });
+    pendingLoginUserId = null;
+    document.getElementById('loginOtpCode').value = '';
+    if(!data.ipAllowed){
+      if(data.role === 'admin'){ showIpSetup(data.yourIp); } else { showIpBlocked(data.yourIp); }
+      return;
+    }
+    showApp();
+  } catch(e){
+    errEl.textContent = 'Could not reach the server — check your connection and try again.';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Verify';
+  }
+}
+function cancelLoginOtp(){
+  pendingLoginUserId = null;
+  document.getElementById('loginOtpCode').value = '';
+  document.getElementById('loginOtpErr').textContent = '';
+  document.getElementById('loginErr').textContent = '';
+  switchAuthView('view-login');
+}
+function switchAuthView(id){
+  ['view-login','view-login-otp','view-ip-blocked','view-ip-setup','app'].forEach(v => {
+    const el = document.getElementById(v);
+    if(!el) return;
+    if(v === id){ el.style.display = v === 'app' ? 'block' : 'flex'; el.classList.add('active'); }
+    else { el.style.display = 'none'; el.classList.remove('active'); }
+  });
+}
 function showApp(){
-  document.getElementById('view-login').classList.remove('active');
-  document.getElementById('view-login').style.display='none';
-  document.getElementById('app').style.display='flex';
+  switchAuthView('app');
+  renderHomeTiles();
   goHome();
 }
-if(localStorage.getItem('hallan_auth')==='1'){ showApp(); }
+// Hides any home-screen tile the signed-in person hasn't been given access
+// to, and reveals the two admin-only tiles (Manage Users / Add IP Address)
+// for admins. This is a display convenience only — the real permission
+// check happens server-side on every API call (see portalModuleGate in
+// server.js), so this can never be the only thing standing between staff
+// and a section they're not meant to see.
+function renderHomeTiles(){
+  if(!portalSession) return;
+  document.getElementById('portalWhoAmI').textContent = portalSession.name + (portalSession.role === 'admin' ? ' (admin)' : '');
+  document.querySelectorAll('#view-home .tile[data-module]').forEach(el => {
+    el.style.display = portalCan(el.getAttribute('data-module')) ? '' : 'none';
+  });
+  document.querySelectorAll('#view-home .tile[data-admin-only]').forEach(el => {
+    el.style.display = portalSession.role === 'admin' ? '' : 'none';
+  });
+}
+
+/* ============ ADMIN: MANAGE USERS ============ */
+let portalModulesCache = null; // cached list of {key,label} from GET /api/portal/modules
+async function getPortalModules(){
+  if(portalModulesCache) return portalModulesCache;
+  const data = await apiGet('portal/modules');
+  portalModulesCache = data.modules || [];
+  return portalModulesCache;
+}
+function openManageUsers(){
+  showView('view-manage-users');
+  loadPortalUsers();
+}
+async function loadPortalUsers(){
+  const el = document.getElementById('portalUsersList');
+  el.textContent = 'Loading…';
+  try{
+    const [modules, data] = await Promise.all([getPortalModules(), apiGet('portal/users')]);
+    const moduleLabel = key => (modules.find(m => m.key === key) || {}).label || key;
+    if(!data.items.length){ el.innerHTML = '<div class="empty-hint">No users yet — add one above.</div>'; return; }
+    el.innerHTML = data.items.map(u => `
+      <div class="list-row" style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;${u.active ? '' : 'opacity:0.5;'}">
+        <div>
+          <div style="font-weight:700;">${escapeHtml(u.name)} ${u.role === 'admin' ? '<span style="font-size:11px;background:var(--accent,#b8860b);color:#fff;padding:2px 7px;border-radius:5px;margin-left:6px;">admin</span>' : ''}${u.active ? '' : ' <span style="font-size:11px;background:var(--text-dim);color:#fff;padding:2px 7px;border-radius:5px;margin-left:6px;">inactive</span>'}</div>
+          <div style="font-size:12px;color:var(--text-dim);margin-top:3px;">${escapeHtml(u.email || 'No email on file')}</div>
+          <div style="font-size:12px;color:var(--text-dim);margin-top:3px;">${u.role === 'admin' ? 'All sections' : (u.modules.length ? u.modules.map(moduleLabel).join(', ') : 'No sections granted yet')}</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-ghost" onclick='openPortalUserForm(${JSON.stringify(u).replace(/'/g,"&apos;")})'>Edit</button>
+          <button class="btn-danger-ghost" onclick="deletePortalUser(${u.user_id}, '${escapeHtml(u.name).replace(/'/g,"\\'")}')">Delete</button>
+        </div>
+      </div>
+    `).join('');
+  } catch(e){
+    if(!e.silent) el.innerHTML = '<div class="empty-hint">Could not load users — ' + escapeHtml(e.message) + '</div>';
+  }
+}
+async function openPortalUserForm(user){
+  const modules = await getPortalModules();
+  document.getElementById('portalUserModalTitle').textContent = user ? 'Edit User' : 'Add User';
+  document.getElementById('portalUserId').value = user ? user.user_id : '';
+  document.getElementById('portalUserName').value = user ? user.name : '';
+  document.getElementById('portalUserEmail').value = user ? (user.email || '') : '';
+  document.getElementById('portalUserPasscode').value = '';
+  document.getElementById('portalUserPasscode').placeholder = user ? 'Leave blank to keep current passcode' : 'Passcode this person will type in';
+  document.getElementById('portalUserRole').value = user ? user.role : 'staff';
+  const userModules = user ? (user.modules || []) : [];
+  document.getElementById('portalUserModulesList').innerHTML = modules.map(m => `
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;">
+      <input type="checkbox" value="${m.key}" ${userModules.includes(m.key) ? 'checked' : ''}> ${escapeHtml(m.label)}
+    </label>
+  `).join('');
+  document.getElementById('portalUserErr').style.display = 'none';
+  openModal('modalPortalUser');
+}
+async function savePortalUser(){
+  const id = document.getElementById('portalUserId').value;
+  const name = document.getElementById('portalUserName').value.trim();
+  const email = document.getElementById('portalUserEmail').value.trim();
+  const passcode = document.getElementById('portalUserPasscode').value.trim();
+  const role = document.getElementById('portalUserRole').value;
+  const modules = Array.from(document.querySelectorAll('#portalUserModulesList input:checked')).map(el => el.value);
+  const errEl = document.getElementById('portalUserErr');
+  errEl.style.display = 'none';
+  if(!name){ errEl.textContent = 'Name is required.'; errEl.style.display = 'block'; return; }
+  if(!email){ errEl.textContent = 'Email is required — it\'s where sign-in codes are sent.'; errEl.style.display = 'block'; return; }
+  if(!id && !passcode){ errEl.textContent = 'Passcode is required for a new user.'; errEl.style.display = 'block'; return; }
+  try{
+    const payload = { name, email, role, modules };
+    if(passcode) payload.passcode = passcode;
+    if(id) await apiPortalPatch('portal/users/' + id, payload);
+    else await apiPost('portal/users', payload);
+    closeModal('modalPortalUser');
+    loadPortalUsers();
+  } catch(e){
+    if(!e.silent){ errEl.textContent = e.body?.error || e.message; errEl.style.display = 'block'; }
+  }
+}
+// PATCH isn't in the original apiGet/apiPost/apiPut/apiDelete set — added
+// here rather than editing those, to keep this addition self-contained.
+async function apiPortalPatch(path, body){
+  const res = await fetch(API_BASE + path, {
+    method:'PATCH', headers:{'Content-Type':'application/json', ...apiAuthHeaders()}, body: JSON.stringify(body)
+  });
+  if(!res.ok) await apiThrow(res, 'PATCH', path);
+  return res.json().catch(()=>({}));
+}
+async function deletePortalUser(id, name){
+  if(!confirm('Remove ' + name + '? They will no longer be able to sign in.')) return;
+  try{
+    await apiDelete('portal/users/' + id);
+    loadPortalUsers();
+  } catch(e){
+    if(!e.silent) alert('Could not remove user — ' + e.message);
+  }
+}
+function escapeHtml(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ============ ADMIN: ADD IP ADDRESS ============ */
+function openManageIps(){
+  showView('view-manage-ips');
+  loadAllowedIps();
+  detectAndShowMyIp();
+}
+async function detectAndShowMyIp(){
+  const el = document.getElementById('manageIpsYourIp');
+  el.textContent = 'detecting…';
+  try{
+    const data = await apiGet('portal/my-ip');
+    el.textContent = data.ip;
+  } catch(e){
+    if(!e.silent) el.textContent = 'could not detect';
+  }
+}
+async function addDetectedIp(){
+  try{
+    const data = await apiGet('portal/my-ip');
+    await apiPost('portal/allowed-ips', { ip_address: data.ip, label: 'This device' });
+    loadAllowedIps();
+  } catch(e){
+    if(!e.silent) alert('Could not add this network — ' + (e.body?.error || e.message));
+  }
+}
+async function addManualIp(){
+  const ip = document.getElementById('manualIpAddress').value.trim();
+  const label = document.getElementById('manualIpLabel').value.trim();
+  if(!ip){ alert('Enter an IP address first.'); return; }
+  try{
+    await apiPost('portal/allowed-ips', { ip_address: ip, label: label || undefined });
+    document.getElementById('manualIpAddress').value = '';
+    document.getElementById('manualIpLabel').value = '';
+    loadAllowedIps();
+  } catch(e){
+    if(!e.silent) alert('Could not add — ' + (e.body?.error || e.message));
+  }
+}
+async function loadAllowedIps(){
+  const el = document.getElementById('allowedIpsList');
+  el.textContent = 'Loading…';
+  try{
+    const data = await apiGet('portal/allowed-ips');
+    if(!data.items.length){ el.innerHTML = '<div class="empty-hint">No networks approved yet — add one above.</div>'; return; }
+    el.innerHTML = data.items.map(ip => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;">
+        <div>
+          <div class="mono" style="font-weight:700;">${escapeHtml(ip.ip_address)}</div>
+          <div style="font-size:12px;color:var(--text-dim);margin-top:3px;">${escapeHtml(ip.label || '')} ${ip.added_by ? '· added by ' + escapeHtml(ip.added_by) : ''}</div>
+        </div>
+        <button class="btn-danger-ghost" onclick="deleteAllowedIp(${ip.ip_id})">Remove</button>
+      </div>
+    `).join('');
+  } catch(e){
+    if(!e.silent) el.innerHTML = '<div class="empty-hint">Could not load — ' + escapeHtml(e.message) + '</div>';
+  }
+}
+async function deleteAllowedIp(id){
+  if(!confirm('Remove this network? Anyone on it will be locked out immediately.')) return;
+  try{
+    await apiDelete('portal/allowed-ips/' + id);
+    loadAllowedIps();
+  } catch(e){
+    if(!e.silent) alert('Could not remove — ' + e.message);
+  }
+}
+function showIpBlocked(ip){
+  document.getElementById('ipBlockedYourIp').textContent = ip ? ('Your network: ' + ip) : '';
+  switchAuthView('view-ip-blocked');
+}
+function showIpSetup(ip){
+  document.getElementById('ipSetupYourIp').textContent = ip || '';
+  document.getElementById('ipSetupLabel').value = '';
+  document.getElementById('ipSetupErr').textContent = '';
+  switchAuthView('view-ip-setup');
+}
+async function portalAddMyIp(){
+  const label = document.getElementById('ipSetupLabel').value.trim();
+  const errEl = document.getElementById('ipSetupErr');
+  errEl.textContent = '';
+  try{
+    const myIp = await apiGet('portal/my-ip');
+    await apiPost('portal/allowed-ips', { ip_address: myIp.ip, label: label || undefined });
+    showApp();
+  } catch(e){
+    errEl.textContent = e.message || 'Could not add this network — try again.';
+  }
+}
+function portalSignOut(){
+  localStorage.removeItem('hallan_portal_session');
+  portalSession = null;
+  switchAuthView('view-login');
+}
+
+portalSession = loadPortalSession();
+if(portalSession && portalSession.token){ showApp(); }
+document.getElementById('loginName').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
 document.getElementById('loginPass').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
 
 /* ============ NAV ============ */
@@ -8521,35 +8987,52 @@ async function apiErrorText(res, verb, path, body){
   if(body && body.error) detail = body.error;
   return verb + ' ' + path + ' failed: ' + res.status + (detail ? ' — ' + detail : '');
 }
+function apiAuthHeaders(){
+  return portalSession && portalSession.token ? { 'Authorization': 'Bearer ' + portalSession.token } : {};
+}
+// Every 401 here means the passcode session is gone/expired; every 403 with
+// ipNotAllowed means the network changed since login (e.g. moved off wifi
+// onto mobile data) or was never approved. Both are handled in one place so
+// every screen in the app reacts the same way instead of just showing a raw
+// error toast for what's actually a sign-in problem.
 async function apiThrow(res, verb, path){
   let body = null;
   try{ body = await res.clone().json(); }catch(e){ /* body wasn't JSON — ignore, we'll just show the status */ }
+  if(res.status === 401 && body && body.portalAuthRequired){
+    portalSignOut();
+    throw Object.assign(new Error('Your session expired — please sign in again.'), { status: res.status, body, silent: true });
+  }
+  if(res.status === 403 && body && body.ipNotAllowed){
+    if(portalSession && portalSession.role === 'admin'){ showIpSetup(body.yourIp); }
+    else { showIpBlocked(body.yourIp); }
+    throw Object.assign(new Error(body.error || 'Network not allowed'), { status: res.status, body, silent: true });
+  }
   const err = new Error(await apiErrorText(res, verb, path, body));
   err.status = res.status;
   err.body = body;
   throw err;
 }
 async function apiGet(path){
-  const res = await fetch(API_BASE + path);
+  const res = await fetch(API_BASE + path, { headers: apiAuthHeaders() });
   if(!res.ok) await apiThrow(res, 'GET', path);
   return res.json();
 }
 async function apiPost(path, body){
   const res = await fetch(API_BASE + path, {
-    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+    method:'POST', headers:{'Content-Type':'application/json', ...apiAuthHeaders()}, body: JSON.stringify(body)
   });
   if(!res.ok) await apiThrow(res, 'POST', path);
   return res.json().catch(()=>({}));
 }
 async function apiPut(path, body){
   const res = await fetch(API_BASE + path, {
-    method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+    method:'PUT', headers:{'Content-Type':'application/json', ...apiAuthHeaders()}, body: JSON.stringify(body)
   });
   if(!res.ok) await apiThrow(res, 'PUT', path);
   return res.json().catch(()=>({}));
 }
 async function apiDelete(path){
-  const res = await fetch(API_BASE + path, { method:'DELETE' });
+  const res = await fetch(API_BASE + path, { method:'DELETE', headers: apiAuthHeaders() });
   if(!res.ok) await apiThrow(res, 'DELETE', path);
   return res.json().catch(()=>({}));
 }
@@ -10023,27 +10506,6 @@ document.querySelectorAll('.modal-backdrop').forEach(b=>{
   b.addEventListener('click', e=>{
     if(e.target !== b) return;
     if(b.id === 'modalScanner'){ closeScanner(); } else { b.classList.remove('active'); }
-  });
-});
-
-/* ---- Vector-style grid row selection: click a data row and it stays
-   highlighted, same as clicking a line in the CSY Vector list screens.
-   Delegated at the document level since most tables are re-rendered by
-   JS on every refresh, so a per-row listener would be lost each time. */
-document.addEventListener('click', e=>{
-  const row = e.target.closest('table.finaltable tbody tr, .viewport table tbody tr');
-  if(!row || row.closest('.pickprinttable')) return;
-  // ignore clicks on interactive controls inside the row so editing still works normally
-  if(e.target.closest('input,select,textarea,button,a,label')) return;
-  row.parentElement.querySelectorAll('tr.row-selected').forEach(r=>{ if(r!==row) r.classList.remove('row-selected'); });
-  row.classList.toggle('row-selected');
-});
-
-/* mark the current sidebar section so it stays highlighted like the CSY icon rail */
-document.querySelectorAll('.sidebar .sidenav-item').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    document.querySelectorAll('.sidebar .sidenav-item').forEach(el=>el.classList.remove('current'));
-    btn.classList.add('current');
   });
 });
 </script>
